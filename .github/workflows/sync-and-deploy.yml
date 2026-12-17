@@ -48,6 +48,19 @@ jobs:
             echo "No schedule changes detected."
           fi
 
+      - name: Trigger Vercel live sync (if configured)
+        env:
+          VERCEL_SYNC_URL: ${{ secrets.VERCEL_SYNC_URL }}
+          SYNC_SECRET: ${{ secrets.SYNC_SECRET }}
+        run: |
+          if [ -n "$VERCEL_SYNC_URL" ] && [ -n "$SYNC_SECRET" ]; then
+            echo "Triggering live Vercel sync..."
+            curl -fsS -X POST "$VERCEL_SYNC_URL" \
+              -H "Authorization: Bearer $SYNC_SECRET" || echo "::warning::Vercel sync endpoint returned an error"
+          else
+            echo "VERCEL_SYNC_URL / SYNC_SECRET not set; skipping remote Vercel sync."
+          fi
+
       - name: Build Mini App
         run: npm run build
 

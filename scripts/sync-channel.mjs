@@ -1,4 +1,3 @@
-#!/usr/bin/env node
 /**
  * Autonomous parser for https://t.me/s/sensualcafe
  *
@@ -70,7 +69,7 @@ const IGNORE_HANDLES = new Set([
   'sin_greh',
 ]);
 
-function getMoscowTodayIso(now = new Date()) {
+export function getMoscowTodayIso(now = new Date()) {
   const parts = new Intl.DateTimeFormat('en-CA', {
     timeZone: 'Europe/Moscow',
     year: 'numeric',
@@ -83,7 +82,7 @@ function getMoscowTodayIso(now = new Date()) {
   return `${y}-${m}-${d}`;
 }
 
-function getMondayOfWeek(iso) {
+export function getMondayOfWeek(iso) {
   const [y, m, d] = iso.split('-').map(Number);
   const dt = new Date(Date.UTC(y, m - 1, d));
   const dow = dt.getUTCDay();
@@ -120,12 +119,48 @@ function resolveYearForMonthDay(month, day, refDateIso) {
   return `${year}-${pad2(month)}-${pad2(day)}`;
 }
 
-function normalizeTextForMatch(str) {
+export function normalizeTextForMatch(str) {
   return (str || '')
     .toLowerCase()
     .replace(/ё/g, 'е')
     .replace(/[^a-zа-я0-9]+/g, ' ')
     .trim();
+}
+
+export function isTombstoned(tombstones, { postId, date, title }) {
+  if (!Array.isArray(tombstones) || tombstones.length === 0) return false;
+  const norm = normalizeTextForMatch(title);
+  const words = norm.split(' ').filter((w) => w.length >= 4);
+
+  for (const t of tombstones) {
+    if (postId && t.postId && Number(t.postId) === Number(postId)) return true;
+    if (date && t.date === date && t.titleNorm && norm) {
+      if (t.titleNorm === norm || t.titleNorm.includes(norm) || norm.includes(t.titleNorm)) {
+        return true;
+      }
+      if (words.length > 0 && words.filter((w) => t.titleNorm.includes(w)).length >= Math.min(2, words.length)) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
+export function enforceCoverRules(events, currentWeekStart) {
+  return events.map((e) => {
+    const validCover =
+      typeof e.coverUrl === 'string' &&
+      (e.coverUrl.startsWith('http://') ||
+        e.coverUrl.startsWith('https://') ||
+        e.coverUrl.startsWith('data:image/'))
+        ? e.coverUrl
+        : null;
+    return {
+      ...e,
+      status: e.status || 'active',
+      coverUrl: e.date < currentWeekStart ? null : validCover,
+    };
+  });
 }
 
 function cleanEmojiJunk(str) {
@@ -703,8 +738,16 @@ function defaultTimeForSection(section) {
 
 /**
  * Main pipeline: builds clean CalendarEvent[] from scraped Telegram messages + previous history.
+ * Respects admin edits (editedByAdmin), tombstones (deleted/hidden events never return),
+ * and enriches manual "coming_soon" events automatically when their Telegram post is published.
  */
-export function buildEventsDataset({ messages, existingEvents = [], overridesConfig = {}, now = new Date() }) {
+export function buildEventsDataset({
+  messages,
+  existingEvents = [],
+  tombstones = [],
+  overridesConfig = {},
+  now = new Date(),
+}) {
   const todayIso = getMoscowTodayIso(now);
   const currentWeekStart = getMondayOfWeek(todayIso);
   const currentWeekEnd = addDays(currentWeekStart, 6);
@@ -712,10 +755,56 @@ export function buildEventsDataset({ messages, existingEvents = [], overridesCon
   const msgById = new Map(messages.map((m) => [m.postId, m]));
   const eventsByKey = new Map();
 
-  // Seed with existing history first (so older weeks outside the scrape window survive)
+  // Seed with existing history first (so older weeks & admin edits survive)
   for (const prev of existingEvents) {
-    eventsByKey.set(prev.id, { ...prev });
+    eventsByKey.set(prev.id, { ...prev, status: prev.status || 'active' });
   }
+
+  // Build combined tombstone list including any existing hidden events
+  const effectiveTombstones = [...tombstones];
+  for (const ev of eventsByKey.values()) {
+    if (ev.status === 'hidden') {
+      effectiveTombstones.push({
+        postId: ev.postId || null,
+        date: ev.date,
+        titleNorm: normalizeTextForMatch(ev.title),
+        hiddenAt: now.toISOString(),
+      });
+    }
+  }
+
+  const mergeIncomingEvent = (key, incoming) => {
+    const prev = eventsByKey.get(key);
+    if (!prev) {
+      eventsByKey.set(key, { ...incoming, status: incoming.status || 'active' });
+      return;
+    }
+
+    // Never resurrect hidden events
+    if (prev.status === 'hidden') return;
+
+    // Admin-edited or manual event: preserve all admin fields, only enrich missing post link / cover!
+    if (prev.editedByAdmin || prev.manual) {
+      const nextStatus =
+        prev.status === 'coming_soon' && incoming.postUrl ? 'active' : prev.status || 'active';
+      eventsByKey.set(key, {
+        ...prev,
+        postId: prev.postId || incoming.postId || null,
+        postUrl: prev.postUrl || incoming.postUrl || null,
+        coverUrl: prev.coverUrl || incoming.coverUrl || null,
+        sourceChannel: prev.sourceChannel || incoming.sourceChannel || null,
+        fromDigest: prev.fromDigest || incoming.fromDigest,
+        status: nextStatus,
+      });
+      return;
+    }
+
+    eventsByKey.set(key, {
+      ...incoming,
+      status: prev.status || incoming.status || 'active',
+      coverUrl: incoming.coverUrl || prev.coverUrl || null,
+    });
+  };
 
   // 1. Parse all weekly digests (authoritative week skeleton)
   const digests = messages.filter(isWeeklyDigest);
@@ -730,6 +819,11 @@ export function buildEventsDataset({ messages, existingEvents = [], overridesCon
       }
       const linkedMsg = item.postId ? msgById.get(item.postId) : null;
       if (item.postId) coveredPostIds.add(item.postId);
+
+      // Skip if tombstoned by an admin
+      if (isTombstoned(effectiveTombstones, { postId: item.postId, date: item.date, title: item.title })) {
+        continue;
+      }
 
       // Also check if another scraped post matches same date + similar title
       let matchedMsg = linkedMsg;
@@ -774,37 +868,38 @@ export function buildEventsDataset({ messages, existingEvents = [], overridesCon
       const slug = normalizeTextForMatch(item.title).replace(/\s+/g, '-').slice(0, 32);
       const stableId = item.postId ? `post-${item.postId}` : `digest-${item.date}-${slug}`;
 
-      // Deduplicate against an existing event on the same date with overlapping title
+      // Deduplicate against an existing event on the same date with overlapping title (including manual admin events!)
       const dupKey = findDuplicateKey(eventsByKey, item.date, item.title, item.postId);
       const key = dupKey || stableId;
-      const prevEvent = eventsByKey.get(key);
 
-      eventsByKey.set(key, {
+      mergeIncomingEvent(key, {
         id: key,
-        postId: item.postId || matchedMsg?.postId || prevEvent?.postId || null,
-        postUrl: item.postUrl || matchedMsg?.postUrl || prevEvent?.postUrl || digestMsg.postUrl,
+        postId: item.postId || matchedMsg?.postId || null,
+        postUrl: item.postUrl || matchedMsg?.postUrl || digestMsg.postUrl,
         title: cleanTitle(item.title),
         date: item.date,
         timeStart: finalTime.timeStart,
         timeEnd: finalTime.timeEnd,
         timeDisplay: finalTime.timeDisplay,
         category,
+        status: 'active',
         isFlagship,
         summary,
         price,
         managerHandle,
         tags,
-        coverUrl: matchedMsg?.coverUrl || prevEvent?.coverUrl || null,
-        sourceChannel: matchedMsg?.forwardedFrom || prevEvent?.sourceChannel || ((item.postUrl || '').includes('bastion') ? 'bastión' : null),
+        coverUrl: matchedMsg?.coverUrl || null,
+        sourceChannel:
+          matchedMsg?.forwardedFrom || ((item.postUrl || '').includes('bastion') ? 'bastión' : null),
         isRestrictedPreview: Boolean(matchedMsg?.isRestricted || (item.postUrl || '').includes('bastion_f22')),
         fromDigest: true,
       });
     }
   }
 
-  // Remove any previously saved non-digest noise inside weeks that now have an authoritative digest
+  // Remove any previously saved non-digest, non-admin noise inside weeks that now have an authoritative digest
   for (const [k, ev] of [...eventsByKey.entries()]) {
-    if (!ev.fromDigest && digestWeeksCovered.has(getMondayOfWeek(ev.date))) {
+    if (!ev.fromDigest && !ev.editedByAdmin && !ev.manual && digestWeeksCovered.has(getMondayOfWeek(ev.date))) {
       eventsByKey.delete(k);
     }
   }
@@ -817,9 +912,6 @@ export function buildEventsDataset({ messages, existingEvents = [], overridesCon
     const eventDate = extractEventDateFromPost(msg.rawText, msg.postDayIso);
     if (!eventDate) continue;
 
-    // If this week already has an authoritative weekly digest "питер | sens", skip standalone posts to avoid promo/teaser noise
-    if (digestWeeksCovered.has(getMondayOfWeek(eventDate))) continue;
-
     // Extract best title from first meaningful line
     const firstTitleLine = msg.lines.find((l) => {
       const cleaned = cleanTitle(l);
@@ -828,16 +920,28 @@ export function buildEventsDataset({ messages, existingEvents = [], overridesCon
     const title = cleanTitle(firstTitleLine || '');
     if (!title || title.length < 4) continue;
 
-    // Skip if already present via digest or earlier announcement (same date + overlapping keywords)
-    const dupKey = findDuplicateKey(eventsByKey, eventDate, title, msg.postId);
-    if (dupKey) {
-      const existing = eventsByKey.get(dupKey);
-      // Upgrade cover if missing and current post has one
-      if (!existing.coverUrl && msg.coverUrl) {
-        existing.coverUrl = msg.coverUrl;
-      }
+    // Skip if tombstoned by an admin
+    if (isTombstoned(effectiveTombstones, { postId: msg.postId, date: eventDate, title })) {
       continue;
     }
+
+    // Check if this post matches an existing event (e.g. a manual "coming_soon" card created by an admin!)
+    const dupKey = findDuplicateKey(eventsByKey, eventDate, title, msg.postId);
+    if (dupKey) {
+      mergeIncomingEvent(dupKey, {
+        id: dupKey,
+        postId: msg.postId,
+        postUrl: msg.postUrl,
+        title: title.slice(0, 80),
+        date: eventDate,
+        coverUrl: msg.coverUrl || null,
+        sourceChannel: msg.forwardedFrom || null,
+      });
+      continue;
+    }
+
+    // If this week already has an authoritative weekly digest "питер | sens", skip standalone posts to avoid promo/teaser noise
+    if (digestWeeksCovered.has(getMondayOfWeek(eventDate))) continue;
 
     const timeInfo = extractTimeRange(msg.rawText);
     const section = timeInfo.timeStart && Number(timeInfo.timeStart.slice(0, 2)) >= 22 ? 'night' : 'evening';
@@ -848,7 +952,7 @@ export function buildEventsDataset({ messages, existingEvents = [], overridesCon
     const tags = extractTags(msg.rawText, section, price);
 
     const id = `post-${msg.postId}`;
-    eventsByKey.set(id, {
+    mergeIncomingEvent(id, {
       id,
       postId: msg.postId,
       postUrl: msg.postUrl,
@@ -858,6 +962,7 @@ export function buildEventsDataset({ messages, existingEvents = [], overridesCon
       timeEnd: timeInfo.timeEnd,
       timeDisplay: timeInfo.timeDisplay || 'вечер',
       category,
+      status: 'active',
       isFlagship,
       summary: buildConciseSummary(msg.rawText, title),
       price,
@@ -888,13 +993,7 @@ export function buildEventsDataset({ messages, existingEvents = [], overridesCon
   // 4. STRICT MEDIA CLEANUP PASS (User's two mandatory rules!)
   //    Rule A: Strictly at most ONE cover image URL (string | null).
   //    Rule B: For past weeks (date < Monday of current MSK week), ALWAYS strip coverUrl to null!
-  events = events.map((e) => {
-    let coverUrl = typeof e.coverUrl === 'string' && e.coverUrl.startsWith('http') ? e.coverUrl : null;
-    if (e.date < currentWeekStart) {
-      coverUrl = null;
-    }
-    return { ...e, coverUrl };
-  });
+  events = enforceCoverRules(events, currentWeekStart);
 
   // Sort chronologically by date, then timeStart
   events.sort((a, b) => {
@@ -927,7 +1026,7 @@ function findDuplicateKey(map, date, title, postId) {
   return null;
 }
 
-async function fetchChannelPages() {
+export async function fetchChannelPages() {
   const allMessages = new Map();
   let beforeId = null;
   const cutoffIso = addDays(getMoscowTodayIso(), -BACKFILL_DAYS);

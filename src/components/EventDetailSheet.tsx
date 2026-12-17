@@ -4,6 +4,7 @@ import {
   Clock,
   ExternalLink,
   MessageCircle,
+  Pencil,
   Tag,
   UserCheck,
   X,
@@ -17,10 +18,18 @@ import { EventCover } from './EventCover';
 interface EventDetailSheetProps {
   event: CalendarEvent | null;
   isPastWeek: boolean;
+  adminMode?: boolean;
+  onEdit?: (ev: CalendarEvent) => void;
   onClose: () => void;
 }
 
-export function EventDetailSheet({ event, isPastWeek, onClose }: EventDetailSheetProps) {
+export function EventDetailSheet({
+  event,
+  isPastWeek,
+  adminMode = false,
+  onEdit,
+  onClose,
+}: EventDetailSheetProps) {
   useEffect(() => {
     if (!event) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -46,8 +55,19 @@ export function EventDetailSheet({ event, isPastWeek, onClose }: EventDetailShee
   if (!event) return null;
 
   const cat = CATEGORIES[event.category];
+  const status = event.status || 'active';
   const dateLabel = formatHumanDate(event.date, true);
-  const bookingUrl = buildBookingUrl(event.managerHandle, event.title, dateLabel);
+
+  const isComingSoon = status === 'coming_soon';
+  const isSoldOut = status === 'sold_out';
+  const isCancelled = status === 'cancelled';
+
+  const cleanHandle = event.managerHandle.replace(/^@/, '').trim() || 'senscafe';
+  const bookingUrl = isSoldOut
+    ? `https://t.me/${cleanHandle}?text=${encodeURIComponent(
+        `Привет! Хочу попасть в лист ожидания на «${event.title}» (${dateLabel}).`
+      )}`
+    : buildBookingUrl(event.managerHandle, event.title, dateLabel);
 
   return (
     <div className="sheet-backdrop" onClick={onClose} role="dialog" aria-modal="true">
@@ -72,13 +92,14 @@ export function EventDetailSheet({ event, isPastWeek, onClose }: EventDetailShee
           >
             {cat.shortLabel}
           </span>
-          {event.sourceChannel && (
-            <span className="sheet-tag">{event.sourceChannel}</span>
-          )}
+          {isComingSoon && <span className="status-pill coming-soon">Анонс скоро</span>}
+          {isSoldOut && <span className="status-pill sold-out">Мест нет</span>}
+          {isCancelled && <span className="status-pill cancelled">Отменено</span>}
+          {event.sourceChannel && <span className="sheet-tag">{event.sourceChannel}</span>}
           {isPastWeek && <span className="sheet-tag">Архив · прошло</span>}
         </div>
 
-        <h2 className="sheet-title">{event.title}</h2>
+        <h2 className={`sheet-title ${isCancelled ? 'is-cancelled-title' : ''}`}>{event.title}</h2>
         <p className="sheet-summary">{event.summary}</p>
 
         <div className="sheet-info-grid">
@@ -120,31 +141,56 @@ export function EventDetailSheet({ event, isPastWeek, onClose }: EventDetailShee
         )}
 
         <div className="sheet-actions">
-          {!isPastWeek && (
+          {!isPastWeek && !isCancelled && (
             <button
               className="btn-primary"
               onClick={() => openTelegramUrl(bookingUrl)}
             >
               <MessageCircle size={17} />
-              Записаться ({event.managerHandle})
+              {isSoldOut
+                ? `В лист ожидания (${event.managerHandle})`
+                : isComingSoon
+                  ? `Уточнить / Записаться (${event.managerHandle})`
+                  : `Записаться (${event.managerHandle})`}
             </button>
           )}
 
-          <button
-            className={isPastWeek ? 'btn-primary' : 'btn-secondary'}
-            onClick={() => openTelegramUrl(event.postUrl)}
-          >
-            <ExternalLink size={16} />
-            Открыть пост полностью
-          </button>
+          {isCancelled && (
+            <div className="admin-hint-box" style={{ textAlign: 'center' }}>
+              Мероприятие отменено — запись закрыта.
+            </div>
+          )}
+
+          {event.postUrl && (
+            <button
+              className={isPastWeek || isCancelled ? 'btn-primary' : 'btn-secondary'}
+              onClick={() => openTelegramUrl(event.postUrl!)}
+            >
+              <ExternalLink size={16} />
+              Открыть пост полностью
+            </button>
+          )}
 
           {isPastWeek && (
             <button
               className="btn-secondary"
-              onClick={() => openTelegramUrl(`https://t.me/${event.managerHandle.replace(/^@/, '')}`)}
+              onClick={() => openTelegramUrl(`https://t.me/${cleanHandle}`)}
             >
               <Clock size={15} />
               Спросить о повторе ({event.managerHandle})
+            </button>
+          )}
+
+          {adminMode && onEdit && (
+            <button
+              className="btn-admin-edit"
+              onClick={() => {
+                onClose();
+                onEdit(event);
+              }}
+            >
+              <Pencil size={15} />
+              Редактировать в админке
             </button>
           )}
         </div>

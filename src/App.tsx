@@ -1,14 +1,27 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Archive,
   ChevronLeft,
   ChevronRight,
   Clock,
+  EyeOff,
+  Loader2,
+  Pencil,
+  Plus,
+  RefreshCw,
+  Settings,
   ShieldCheck,
   Sparkles,
+  Users,
 } from 'lucide-react';
 import type { CalendarEvent, EventCategory, EventsPayload } from './types';
 import { CATEGORIES, CATEGORY_LIST } from './utils/categories';
+import {
+  fetchSchedule,
+  hideAdminEvent,
+  saveAdminEvent,
+  triggerChannelSync,
+} from './utils/api';
 import {
   addDays,
   formatHumanDate,
@@ -27,6 +40,8 @@ import {
 import { EventCover } from './components/EventCover';
 import { EventDetailSheet } from './components/EventDetailSheet';
 import { RulesSheet } from './components/RulesSheet';
+import { AdminEventSheet } from './components/AdminEventSheet';
+import { AdminTeamSheet } from './components/AdminTeamSheet';
 
 export function App() {
   const [payload, setPayload] = useState<EventsPayload | null>(null);
@@ -42,64 +57,81 @@ export function App() {
   const [selectedEvent, setSelectedEvent] = useState<CalendarEvent | null>(null);
   const [rulesOpen, setRulesOpen] = useState(false);
 
-  useEffect(() => {
-    initTelegramApp();
-    let cancelled = false;
+  // Admin state (only active when server verifies Telegram admin initData)
+  const [adminMode, setAdminMode] = useState(false);
+  const [editorOpen, setEditorOpen] = useState(false);
+  const [editingEvent, setEditingEvent] = useState<CalendarEvent | null>(null);
+  const [teamSheetOpen, setTeamSheetOpen] = useState(false);
+  const [teamSheetTab, setTeamSheetTab] = useState<'hidden' | 'admins'>('hidden');
+  const [syncing, setSyncing] = useState(false);
+  const [toast, setToast] = useState<string | null>(null);
 
-    fetch('./events.json', { cache: 'no-cache' })
-      .then((res) => {
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        return res.json() as Promise<EventsPayload>;
-      })
-      .then((data) => {
-        if (!cancelled) {
-          setPayload(data);
-          setLoading(false);
-        }
-      })
-      .catch((err) => {
-        if (!cancelled) {
-          setError(err instanceof Error ? err.message : 'Не удалось загрузить расписание');
-          setLoading(false);
-        }
-      });
-
-    return () => {
-      cancelled = true;
-    };
+  const showToast = useCallback((msg: string) => {
+    setToast(msg);
+    window.setTimeout(() => {
+      setToast((prev) => (prev === msg ? null : prev));
+    }, 3400);
   }, []);
 
-  const events = payload?.events ?? [];
+  const reloadSchedule = useCallback(async () => {
+    try {
+      const data = await fetchSchedule();
+      setPayload(data);
+      setError(null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Не удалось загрузить расписание');
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    initTelegramApp();
+    reloadSchedule();
+  }, [reloadSchedule]);
+
+  const isAdmin = Boolean(payload?.isAdmin);
+  const allEvents = payload?.events ?? [];
+
+  const hiddenEvents = useMemo(
+    () => allEvents.filter((e) => e.status === 'hidden'),
+    [allEvents]
+  );
+
+  // Publicly visible events (never show hidden in main calendar feed)
+  const events = useMemo(
+    () => allEvents.filter((e) => e.status !== 'hidden'),
+    [allEvents]
+  );
+
   const isPastWeek = weekMonday < currentWeekMonday;
   const isCurrentWeek = weekMonday === currentWeekMonday;
 
-  // Earliest & latest reachable week Mondays based on dataset
   const { minWeekMonday, maxWeekMonday } = useMemo(() => {
     if (events.length === 0) {
       return {
         minWeekMonday: addDays(currentWeekMonday, -7),
-        maxWeekMonday: addDays(currentWeekMonday, 7),
+        maxWeekMonday: addDays(currentWeekMonday, 14),
       };
     }
     const earliest = getMondayOfWeek(events[0].date);
     const latest = getMondayOfWeek(events[events.length - 1].date);
     return {
       minWeekMonday: earliest < currentWeekMonday ? earliest : addDays(currentWeekMonday, -7),
-      maxWeekMonday: latest > currentWeekMonday ? latest : addDays(currentWeekMonday, 7),
+      maxWeekMonday:
+        latest > addDays(currentWeekMonday, 7) ? latest : addDays(currentWeekMonday, 14),
     };
   }, [events, currentWeekMonday]);
 
-  // Flagship upcoming events (today or future)
+  // Flagship upcoming events (today or future, excluding cancelled)
   const flagshipEvents = useMemo(
-    () => events.filter((e) => e.isFlagship && e.date >= todayIso),
+    () => events.filter((e) => e.isFlagship && e.date >= todayIso && e.status !== 'cancelled'),
     [events, todayIso]
   );
 
-  // Days in the currently viewed week
   const weekDays = useMemo(() => getWeekDays(weekMonday), [weekMonday]);
   const weekEndIso = useMemo(() => addDays(weekMonday, 6), [weekMonday]);
 
-  // All events in the viewed week (before day & category filter, for calendar dots)
   const weekEventsAll = useMemo(
     () => events.filter((e) => e.date >= weekMonday && e.date <= weekEndIso),
     [events, weekMonday, weekEndIso]
@@ -115,7 +147,6 @@ export function App() {
     return map;
   }, [weekEventsAll]);
 
-  // Filtered events for display
   const visibleEvents = useMemo(() => {
     return weekEventsAll.filter((e) => {
       if (selectedDay && e.date !== selectedDay) return false;
@@ -124,7 +155,6 @@ export function App() {
     });
   }, [weekEventsAll, selectedDay, activeCategory]);
 
-  // Group visible events by date
   const groupedEvents = useMemo(() => {
     const groups: Array<{ date: string; items: CalendarEvent[] }> = [];
     for (const ev of visibleEvents) {
@@ -166,6 +196,55 @@ export function App() {
     setSelectedEvent(ev);
   };
 
+  const handleOpenCreate = () => {
+    hapticLight();
+    setEditingEvent(null);
+    setEditorOpen(true);
+  };
+
+  const handleOpenEdit = (ev: CalendarEvent) => {
+    hapticLight();
+    setEditingEvent(ev);
+    setEditorOpen(true);
+  };
+
+  const handleSaveEvent = async (data: Partial<CalendarEvent>) => {
+    await saveAdminEvent(data);
+    await reloadSchedule();
+    showToast(data.id ? 'Событие обновлено' : 'Событие добавлено в календарь');
+  };
+
+  const handleHideEvent = async (id: string) => {
+    await hideAdminEvent(id);
+    await reloadSchedule();
+    showToast('Событие скрыто — парсер его не вернёт');
+  };
+
+  const handleRestoreEvent = async (ev: CalendarEvent) => {
+    await saveAdminEvent({ ...ev, status: ev.postUrl ? 'active' : 'coming_soon' });
+    await reloadSchedule();
+    showToast(`«${ev.title}» возвращено в афишу`);
+  };
+
+  const handleManualSync = async () => {
+    if (syncing) return;
+    hapticLight();
+    setSyncing(true);
+    try {
+      const res = await triggerChannelSync();
+      await reloadSchedule();
+      if (res.warning) {
+        showToast('Канал временно недоступен, база сохранена');
+      } else {
+        showToast(`Синхронизировано: ${res.totalEvents} событий`);
+      }
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Ошибка синхронизации');
+    } finally {
+      setSyncing(false);
+    }
+  };
+
   const weekStatusLabel = isCurrentWeek
     ? 'Текущая неделя'
     : isPastWeek
@@ -173,9 +252,17 @@ export function App() {
       : 'Будущая неделя';
 
   const selectedEventIsPastWeek = selectedEvent ? selectedEvent.date < currentWeekMonday : false;
+  const defaultNewDate = selectedDay || (weekMonday >= todayIso ? weekMonday : todayIso);
 
   return (
     <div className="app-shell">
+      {/* Toast Notification */}
+      {toast && (
+        <div className="toast-banner" role="status">
+          {toast}
+        </div>
+      )}
+
       {/* Top Header */}
       <header className="topbar">
         <div className="brand-wrap">
@@ -193,17 +280,76 @@ export function App() {
           </div>
         </div>
 
-        <button
-          className="rules-btn"
-          onClick={() => {
-            hapticLight();
-            setRulesOpen(true);
-          }}
-        >
-          <ShieldCheck size={15} color="#e5be84" />
-          Правила
-        </button>
+        <div className="topbar-actions">
+          {isAdmin && (
+            <button
+              className={`admin-mode-btn ${adminMode ? 'active' : ''}`}
+              onClick={() => {
+                hapticSelection();
+                setAdminMode((v) => !v);
+              }}
+              aria-label="Режим администратора"
+            >
+              <Settings size={15} />
+              <span>Админ</span>
+            </button>
+          )}
+
+          <button
+            className="rules-btn"
+            onClick={() => {
+              hapticLight();
+              setRulesOpen(true);
+            }}
+          >
+            <ShieldCheck size={15} color="#e5be84" />
+            Правила
+          </button>
+        </div>
       </header>
+
+      {/* Admin Action Bar (visible ONLY to verified admins when Admin Mode is ON) */}
+      {isAdmin && adminMode && (
+        <section className="admin-bar" aria-label="Панель администратора">
+          <button className="admin-bar-btn primary" onClick={handleOpenCreate}>
+            <Plus size={15} />
+            Событие
+          </button>
+
+          <button
+            className="admin-bar-btn"
+            onClick={handleManualSync}
+            disabled={syncing}
+          >
+            {syncing ? <Loader2 size={14} className="spin" /> : <RefreshCw size={14} />}
+            {syncing ? 'Синк…' : 'Обновить'}
+          </button>
+
+          <button
+            className="admin-bar-btn"
+            onClick={() => {
+              hapticSelection();
+              setTeamSheetTab('hidden');
+              setTeamSheetOpen(true);
+            }}
+          >
+            <EyeOff size={14} />
+            Скрытые ({hiddenEvents.length})
+          </button>
+
+          <button
+            className="admin-bar-btn"
+            onClick={() => {
+              hapticSelection();
+              setTeamSheetTab('admins');
+              setTeamSheetOpen(true);
+            }}
+          >
+            <Users size={14} />
+            Админы
+          </button>
+        </section>
+      )}
 
       {/* Flagship / Upcoming Big Parties Carousel */}
       {flagshipEvents.length > 0 && (
@@ -236,7 +382,13 @@ export function App() {
                   <span className="flagship-date-pill">
                     {formatHumanDate(ev.date, false)}
                   </span>
-                  <span className="flagship-time-pill">{ev.timeStart || ev.timeDisplay}</span>
+                  <span className="flagship-time-pill">
+                    {ev.status === 'sold_out'
+                      ? 'Мест нет'
+                      : ev.status === 'coming_soon'
+                        ? 'Скоро'
+                        : ev.timeStart || ev.timeDisplay}
+                  </span>
                 </div>
 
                 <div className="flagship-bottom">
@@ -427,53 +579,82 @@ export function App() {
 
                 {group.items.map((ev) => {
                   const cat = CATEGORIES[ev.category];
-                  // Strict user rule: past weeks are text-only (never render cover box)
+                  const status = ev.status || 'active';
+                  const isCancelled = status === 'cancelled';
                   const showThumb = !isPastWeek;
 
                   return (
-                    <button
+                    <div
                       key={ev.id}
-                      className={`event-card ${isPastWeek ? 'past-card' : ''}`}
-                      onClick={() => handleOpenEvent(ev)}
+                      className={`event-card-wrap ${isCancelled ? 'is-cancelled' : ''}`}
                     >
-                      {showThumb && (
-                        <div className="event-thumb">
-                          <EventCover
-                            coverUrl={ev.coverUrl}
-                            category={ev.category}
-                            alt={ev.title}
-                            iconSize={22}
-                          />
-                        </div>
-                      )}
+                      <button
+                        className={`event-card ${isPastWeek ? 'past-card' : ''}`}
+                        onClick={() => handleOpenEvent(ev)}
+                      >
+                        {showThumb && (
+                          <div className="event-thumb">
+                            <EventCover
+                              coverUrl={ev.coverUrl}
+                              category={ev.category}
+                              alt={ev.title}
+                              iconSize={22}
+                            />
+                          </div>
+                        )}
 
-                      <div className="event-body">
-                        <div>
-                          <div className="event-meta-top">
-                            <span className="event-time">
-                              <Clock size={12} />
-                              {ev.timeDisplay}
-                            </span>
-                            <span
-                              className="category-pill"
-                              style={{ color: cat.color, background: cat.softBg }}
-                            >
-                              {cat.shortLabel}
-                            </span>
+                        <div className="event-body">
+                          <div>
+                            <div className="event-meta-top">
+                              <span className="event-time">
+                                <Clock size={12} />
+                                {ev.timeDisplay}
+                              </span>
+                              <span
+                                className="category-pill"
+                                style={{ color: cat.color, background: cat.softBg }}
+                              >
+                                {cat.shortLabel}
+                              </span>
+                              {status === 'coming_soon' && (
+                                <span className="status-pill coming-soon">Анонс скоро</span>
+                              )}
+                              {status === 'sold_out' && (
+                                <span className="status-pill sold-out">Мест нет</span>
+                              )}
+                              {status === 'cancelled' && (
+                                <span className="status-pill cancelled">Отменено</span>
+                              )}
+                            </div>
+
+                            <h3 className={`event-title ${isCancelled ? 'is-cancelled-title' : ''}`}>
+                              {ev.title}
+                            </h3>
+                            {isPastWeek && (
+                              <p className="event-summary-mini">{ev.summary}</p>
+                            )}
                           </div>
 
-                          <h3 className="event-title">{ev.title}</h3>
-                          {isPastWeek && (
-                            <p className="event-summary-mini">{ev.summary}</p>
-                          )}
+                          <div className="event-meta-bottom">
+                            <span className="event-price-inline">{ev.price}</span>
+                            <span className="event-manager-inline">{ev.managerHandle}</span>
+                          </div>
                         </div>
+                      </button>
 
-                        <div className="event-meta-bottom">
-                          <span className="event-price-inline">{ev.price}</span>
-                          <span className="event-manager-inline">{ev.managerHandle}</span>
-                        </div>
-                      </div>
-                    </button>
+                      {isAdmin && adminMode && (
+                        <button
+                          className="card-admin-edit-btn"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleOpenEdit(ev);
+                          }}
+                          aria-label={`Редактировать ${ev.title}`}
+                        >
+                          <Pencil size={14} />
+                        </button>
+                      )}
+                    </div>
                   );
                 })}
               </div>
@@ -482,26 +663,63 @@ export function App() {
         </div>
       )}
 
-      {/* Footer */}
+      {/* Footer with subtle @Mactedwell attribution */}
       <footer className="app-footer">
-        <span>Автоафиша канала @sensualcafe</span>
-        <button
-          className="footer-link"
-          onClick={() => openTelegramUrl('https://t.me/sensualcafe')}
-        >
-          Открыть канал →
-        </button>
+        <div className="footer-top-row">
+          <span>Автоафиша канала @sensualcafe</span>
+          <button
+            className="footer-link"
+            onClick={() => openTelegramUrl('https://t.me/sensualcafe')}
+          >
+            Открыть канал →
+          </button>
+        </div>
+        <div className="footer-credit">
+          <button
+            className="footer-credit-link"
+            onClick={() => openTelegramUrl('https://t.me/Mactedwell')}
+          >
+            by @Mactedwell
+          </button>
+        </div>
       </footer>
 
       {/* Event Detail Bottom Sheet */}
       <EventDetailSheet
         event={selectedEvent}
         isPastWeek={selectedEventIsPastWeek}
+        adminMode={isAdmin && adminMode}
+        onEdit={handleOpenEdit}
         onClose={() => setSelectedEvent(null)}
       />
 
       {/* Club Rules Bottom Sheet */}
       <RulesSheet open={rulesOpen} onClose={() => setRulesOpen(false)} />
+
+      {/* Admin Create / Edit Event Sheet */}
+      {isAdmin && (
+        <AdminEventSheet
+          open={editorOpen}
+          initialEvent={editingEvent}
+          defaultDate={defaultNewDate}
+          currentWeekStart={currentWeekMonday}
+          onClose={() => setEditorOpen(false)}
+          onSave={handleSaveEvent}
+          onHide={handleHideEvent}
+        />
+      )}
+
+      {/* Admin Hidden Events & Team Sheet */}
+      {isAdmin && (
+        <AdminTeamSheet
+          open={teamSheetOpen}
+          initialTab={teamSheetTab}
+          hiddenEvents={hiddenEvents}
+          onClose={() => setTeamSheetOpen(false)}
+          onRestoreEvent={handleRestoreEvent}
+          onEditEvent={handleOpenEdit}
+        />
+      )}
     </div>
   );
 }
