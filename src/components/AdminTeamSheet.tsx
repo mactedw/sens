@@ -219,6 +219,10 @@ export function AdminTeamSheet({
 
             {loadingAdmins ? (
               <div className="admin-hint-box">Загружаем список админов…</div>
+            ) : admins.length === 0 ? (
+              <div className="admin-hint-box">
+                Команда администраторов пока пуста — добавьте `@username` или Telegram ID участников, которым нужен доступ к редактированию расписания.
+              </div>
             ) : (
               <div className="admin-list">
                 {admins.map((a) => (

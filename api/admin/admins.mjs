@@ -16,14 +16,14 @@ export default async function handler(req, res) {
       return sendJson(res, 403, { error: 'Доступ только для администраторов SensCafe' });
     }
 
+    // Owner/env admins stay completely hidden from the visible team list for everyone
+    const hiddenEnvSet = new Set(parseEnvAdminEntries().map((e) => e.value.toLowerCase()));
+    const visibleTeamAdmins = () =>
+      store.admins.filter((a) => !hiddenEnvSet.has(a.value.toLowerCase()));
+
     if (req.method === 'GET') {
-      const envAdmins = parseEnvAdminEntries().map((e) => ({
-        value: e.value,
-        label: 'Главный админ (env)',
-        fromEnv: true,
-      }));
       return sendJson(res, 200, {
-        admins: [...envAdmins, ...store.admins],
+        admins: visibleTeamAdmins(),
       });
     }
 
@@ -38,7 +38,7 @@ export default async function handler(req, res) {
 
       const exists =
         store.admins.some((a) => a.value.toLowerCase() === value.toLowerCase()) ||
-        parseEnvAdminEntries().some((a) => a.value.toLowerCase() === value.toLowerCase());
+        hiddenEnvSet.has(value.toLowerCase());
 
       if (!exists) {
         store.admins.push({
@@ -49,12 +49,7 @@ export default async function handler(req, res) {
         await writeStore(store);
       }
 
-      const envAdmins = parseEnvAdminEntries().map((e) => ({
-        value: e.value,
-        label: 'Главный админ (env)',
-        fromEnv: true,
-      }));
-      return sendJson(res, 200, { ok: true, admins: [...envAdmins, ...store.admins] });
+      return sendJson(res, 200, { ok: true, admins: visibleTeamAdmins() });
     }
 
     if (req.method === 'DELETE') {
@@ -67,12 +62,7 @@ export default async function handler(req, res) {
       store.admins = store.admins.filter((a) => a.value.toLowerCase() !== value.toLowerCase());
       await writeStore(store);
 
-      const envAdmins = parseEnvAdminEntries().map((e) => ({
-        value: e.value,
-        label: 'Главный админ (env)',
-        fromEnv: true,
-      }));
-      return sendJson(res, 200, { ok: true, admins: [...envAdmins, ...store.admins] });
+      return sendJson(res, 200, { ok: true, admins: visibleTeamAdmins() });
     }
 
     return sendJson(res, 405, { error: 'Method not allowed' });
