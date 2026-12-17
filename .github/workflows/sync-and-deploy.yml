@@ -38,12 +38,12 @@ jobs:
 
       - name: Commit updated events.json if changed
         run: |
-          if ! git diff --quiet public/events.json; then
+          git add public/events.json
+          if ! git diff --cached --quiet; then
             git config user.name "senscafe-sync-bot"
             git config user.email "actions@users.noreply.github.com"
-            git add public/events.json
-            git commit -m "chore: sync @sensualcafe schedule"
-            git push
+            git commit -m "chore: sync @sensualcafe schedule [skip ci]"
+            git push || echo "::warning::Could not push events.json back to main; continuing deploy with synced data."
           else
             echo "No schedule changes detected."
           fi
