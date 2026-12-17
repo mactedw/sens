@@ -13,7 +13,7 @@ import type { CalendarEvent } from '../types';
 import { CATEGORIES } from '../utils/categories';
 import { formatHumanDate } from '../utils/dates';
 import { buildBookingUrl, getTelegramWebApp, openTelegramUrl } from '../utils/telegram';
-import { trackEvent } from '../utils/api';
+import { trackEventBeforeRedirect } from '../utils/api';
 import { EventCover } from './EventCover';
 
 interface EventDetailSheetProps {
@@ -145,8 +145,8 @@ export function EventDetailSheet({
           {!isPastWeek && !isCancelled && (
             <button
               className="btn-primary"
-              onClick={() => {
-                trackEvent('event_book', { eventId: event.id });
+              onClick={async () => {
+                await trackEventBeforeRedirect('event_book', { eventId: event.id });
                 openTelegramUrl(bookingUrl);
               }}
             >
@@ -168,8 +168,8 @@ export function EventDetailSheet({
           {event.postUrl && (
             <button
               className={isPastWeek || isCancelled ? 'btn-primary' : 'btn-secondary'}
-              onClick={() => {
-                trackEvent('event_post', { eventId: event.id });
+              onClick={async () => {
+                await trackEventBeforeRedirect('event_post', { eventId: event.id });
                 openTelegramUrl(event.postUrl!);
               }}
             >

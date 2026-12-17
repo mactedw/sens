@@ -12,6 +12,17 @@ const ALLOWED_TYPES = new Set([
   'filter_click',
 ]);
 
+let cachedAdmins = { ts: 0, list: [] };
+
+async function getAdminsFast() {
+  if (Date.now() - cachedAdmins.ts < 30_000) {
+    return cachedAdmins.list;
+  }
+  const store = await readStore();
+  cachedAdmins = { ts: Date.now(), list: store.admins || [] };
+  return cachedAdmins.list;
+}
+
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
     return sendJson(res, 405, { error: 'Method not allowed' });
@@ -24,14 +35,29 @@ export default async function handler(req, res) {
       return sendJson(res, 400, { error: 'Unknown event type' });
     }
 
+    // Support initData passed either in header (fetch) or JSON body (sendBeacon)
+    const effectiveReq =
+      !req.headers?.['x-telegram-init-data'] && body.initData
+        ? {
+            ...req,
+            headers: {
+              ...req.headers,
+              'x-telegram-init-data': String(body.initData),
+            },
+          }
+        : req;
+
     // Exclude admins & moderators from guest analytics so numbers stay 100% honest
-    const store = await readStore();
-    const { isStaff } = resolveAdminContext(req, store.admins);
-    if (isStaff && process.env.VERCEL) {
-      return sendJson(res, 200, { ok: true, skipped: 'staff' });
+    const hasInitData = Boolean(effectiveReq.headers?.['x-telegram-init-data']);
+    if (hasInitData) {
+      const admins = await getAdminsFast();
+      const { isStaff } = resolveAdminContext(effectiveReq, admins);
+      if (isStaff && process.env.VERCEL) {
+        return sendJson(res, 200, { ok: true, skipped: 'staff' });
+      }
     }
 
-    const visitorHash = resolveAnonymousVisitorHash(req, body.clientId);
+    const visitorHash = resolveAnonymousVisitorHash(effectiveReq, body.clientId);
     await recordAnalyticsEvent({
       type,
       eventId: body.eventId,

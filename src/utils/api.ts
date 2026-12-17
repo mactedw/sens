@@ -44,28 +44,72 @@ export type TrackType =
   | 'filter_click';
 
 /**
- * Fire-and-forget anonymized analytics event (never blocks UI or throws).
+ * Fire-and-forget anonymized analytics event (uses sendBeacon when possible).
  */
 export function trackEvent(
   type: TrackType,
   extra?: { eventId?: string; category?: EventCategory }
 ): void {
   try {
+    const payload = JSON.stringify({
+      type,
+      eventId: extra?.eventId,
+      category: extra?.category,
+      clientId: getOrCreateClientId(),
+      initData: getTelegramWebApp()?.initData || '',
+    });
+
+    if (typeof navigator !== 'undefined' && typeof navigator.sendBeacon === 'function') {
+      const blob = new Blob([payload], { type: 'application/json' });
+      if (navigator.sendBeacon('/api/track', blob)) {
+        return;
+      }
+    }
+
     void fetch('/api/track', {
       method: 'POST',
       headers: getAuthHeaders(),
       keepalive: true,
-      body: JSON.stringify({
-        type,
-        eventId: extra?.eventId,
-        category: extra?.category,
-        clientId: getOrCreateClientId(),
-      }),
+      body: payload,
     }).catch(() => {
       // ignore network/static errors
     });
   } catch {
     // noop
+  }
+}
+
+/**
+ * Awaits analytics delivery (capped at 400ms) before calling tg.openTelegramLink(),
+ * because Telegram immediately suspends/closes the WebView upon opening a t.me link.
+ */
+export async function trackEventBeforeRedirect(
+  type: TrackType,
+  extra?: { eventId?: string; category?: EventCategory }
+): Promise<void> {
+  try {
+    const payload = JSON.stringify({
+      type,
+      eventId: extra?.eventId,
+      category: extra?.category,
+      clientId: getOrCreateClientId(),
+      initData: getTelegramWebApp()?.initData || '',
+    });
+
+    const reqPromise = fetch('/api/track', {
+      method: 'POST',
+      headers: getAuthHeaders(),
+      keepalive: true,
+      body: payload,
+    }).catch(() => undefined);
+
+    const timeoutPromise = new Promise<void>((resolve) => {
+      window.setTimeout(resolve, 400);
+    });
+
+    await Promise.race([reqPromise, timeoutPromise]);
+  } catch {
+    // never block opening the Telegram link
   }
 }
 
