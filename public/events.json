@@ -1,7 +1,7 @@
 {
   "channel": "sensualcafe",
   "channelTitle": "SensCafe 18+",
-  "updatedAt": "2026-12-17T10:09:45.432Z",
+  "updatedAt": "2026-12-17T10:20:03.732Z",
   "currentWeekStart": "2026-12-14",
   "events": [
     {
@@ -12,7 +12,16 @@
       "date": "2026-11-11",
       "coverUrl": null,
       "sourceChannel": "Massage Band",
-      "status": "active"
+      "status": "active",
+      "category": "timecafe",
+      "price": "Уточняйте при записи",
+      "summary": "Подробности и программа — в оригинальном посте канала.",
+      "managerHandle": "@senscafe",
+      "tags": [],
+      "timeStart": null,
+      "timeEnd": null,
+      "timeDisplay": "вечер",
+      "isFlagship": false
     },
     {
       "id": "post-8719",
@@ -22,7 +31,16 @@
       "date": "2026-11-13",
       "coverUrl": null,
       "sourceChannel": "Праймал - свобода проявляться",
-      "status": "active"
+      "status": "active",
+      "category": "timecafe",
+      "price": "Уточняйте при записи",
+      "summary": "Подробности и программа — в оригинальном посте канала.",
+      "managerHandle": "@senscafe",
+      "tags": [],
+      "timeStart": null,
+      "timeEnd": null,
+      "timeDisplay": "вечер",
+      "isFlagship": false
     },
     {
       "id": "post-8737",
@@ -124,7 +142,22 @@
       "date": "2026-11-18",
       "coverUrl": null,
       "sourceChannel": "Праймал - свобода проявляться",
-      "status": "active"
+      "status": "active",
+      "timeStart": "19:00",
+      "timeEnd": "22:30",
+      "timeDisplay": "19:00 – 22:30",
+      "category": "practice",
+      "isFlagship": false,
+      "summary": "Тактильная ролевая сказка для грозных пантер и ласковых кошек. Если Земля — спящая Кошка, то и в каждой из нас дремлет её древняя часть. Та, что знает тело, дыхание, инстинкт. Та, что не просит разрешения проявляться. Та, что может…",
+      "price": "Тайм-кафе + донейшен",
+      "managerHandle": "@senscafe",
+      "tags": [
+        "Для девушек",
+        "До 20 мест",
+        "Тайм-кафе"
+      ],
+      "isRestrictedPreview": false,
+      "fromDigest": true
     },
     {
       "id": "post-8739",
@@ -658,7 +691,21 @@
       "date": "2026-12-03",
       "coverUrl": null,
       "sourceChannel": "Праймал - свобода проявляться",
-      "status": "active"
+      "status": "active",
+      "timeStart": "19:00",
+      "timeEnd": "22:30",
+      "timeDisplay": "19:00 – 22:30",
+      "category": "dating",
+      "isFlagship": false,
+      "summary": "Ищем своего второго зверя по запаху, вкусу и касаниям. Вот бывает идёшь видишь симпатичное лицо, но потом оно начинает говорить... И мысли: \"Лучше бы ты молчал\". А как с этим справляются звери?",
+      "price": "Тайм-кафе + донейшен",
+      "managerHandle": "@senscafe",
+      "tags": [
+        "До 20 мест",
+        "Тайм-кафе"
+      ],
+      "isRestrictedPreview": false,
+      "fromDigest": true
     },
     {
       "id": "post-8840",
@@ -887,9 +934,9 @@
     },
     {
       "id": "post-8876",
-      "postId": 8876,
-      "postUrl": "https://t.me/sensualcafe/8876",
-      "title": "Праймал. тантрическое погружение",
+      "postId": 8912,
+      "postUrl": "https://t.me/sensualcafe/8912",
+      "title": "⭐⭐⭐⭐⭐⭐⭐",
       "date": "2026-12-11",
       "timeStart": "19:00",
       "timeEnd": "22:30",
@@ -908,13 +955,28 @@
     },
     {
       "id": "post-8877",
-      "postId": 8912,
-      "postUrl": "https://t.me/sensualcafe/8912",
-      "title": "⭐⭐⭐⭐⭐⭐⭐",
+      "postId": 8877,
+      "postUrl": "https://t.me/sensualcafe/8877",
+      "title": "Бдсм бал",
       "date": "2026-12-11",
       "coverUrl": null,
-      "sourceChannel": "Праймал - свобода проявляться",
-      "status": "active"
+      "sourceChannel": null,
+      "status": "active",
+      "timeStart": "23:00",
+      "timeEnd": "06:00",
+      "timeDisplay": "23:00 – 06:00",
+      "category": "party",
+      "isFlagship": false,
+      "summary": "ночь кнута и пряника при свечах Тематическое мероприятие в атмосфере горящих свечей и полумрака от Игровой комнаты для взрослых мальчиков и девочек: показательные экшны от мастеров и практики, беседы по душам, этикетные и свободные…",
+      "price": "3.000р – соло, девушка · 5.500р – соло, парень · 6.500р – пара · 3.500 - девушка, соло · 6.500 - парень, соло · 7.500 - ",
+      "managerHandle": "@Sinerrgy",
+      "tags": [
+        "Дресс-код",
+        "Ночная",
+        "До 30 мест"
+      ],
+      "isRestrictedPreview": false,
+      "fromDigest": true
     },
     {
       "id": "post-8742",
@@ -924,7 +986,20 @@
       "date": "2026-12-11",
       "coverUrl": null,
       "sourceChannel": "FLIRT.FM",
-      "status": "active"
+      "status": "active",
+      "timeStart": "23:00",
+      "timeEnd": "06:00",
+      "timeDisplay": "23:00 – 06:00",
+      "category": "party",
+      "isFlagship": true,
+      "summary": "большая ночь поцелуев вечеринка флирта и романтики в стиле панк для всех, у кого в декабре передоз рождественской эстетики – в пику всем пледикам и ёлочкам",
+      "price": "соло — 4000₽ · парный — 7000₽",
+      "managerHandle": "@manager_sensparty",
+      "tags": [
+        "Ночная"
+      ],
+      "isRestrictedPreview": false,
+      "fromDigest": true
     },
     {
       "id": "post-8864",
@@ -1094,8 +1169,22 @@
       "title": "ПРОЯВЛЕННОСТЬ",
       "date": "2026-12-16",
       "coverUrl": "https://cdn4.telesco.pe/file/hOQ1FAaiBdAtTL6JA-eAFO3bPSHcZI7BPxaO-490ZZJLB7IWLRdd0yv1JAgs4aeAw3i585GV8CkrvkPYlkM_Gmo_iOkcdy7EwhqZrj4j0VgY4Utuo6rHB-rFUE5ykhkB2vh8gJShNHRKK8-rR3aSFKhQcK6ZOPjIrTyQjOFZkxyBZFJoFBF7VRbYEx0sh8rTe0UZVWTW-iOFA5W86UAuhvRH1LickIZ8_szi5x6lc82BwLe0qZKO-e-1_dbnz4fIG2zZlmau7_O0FRF9-baSfnVFQqSjRlneKpMu1PDbMNoC9_pYndP6TdsRCRwnxffjTc15T2er1WZDkgWwAORd6w.jpg",
-      "sourceChannel": null,
-      "status": "active"
+      "sourceChannel": "Праймал - свобода проявляться",
+      "status": "active",
+      "timeStart": "19:00",
+      "timeEnd": "22:00",
+      "timeDisplay": "19:00 – 22:00",
+      "category": "practice",
+      "isFlagship": false,
+      "summary": "лекция, вопросы, практика Проявленность: как быть зaмeтным и нe предавать ceбя Ну что, снова молчишь?",
+      "price": "Тайм-кафе + донейшен",
+      "managerHandle": "@senscafe",
+      "tags": [
+        "До 16 мест",
+        "Тайм-кафе"
+      ],
+      "isRestrictedPreview": false,
+      "fromDigest": true
     },
     {
       "id": "post-8922",
@@ -1243,8 +1332,17 @@
       "title": "Сенспросвет",
       "date": "2026-12-21",
       "coverUrl": "https://cdn4.telesco.pe/file/CLerz2i7BirOhHOpl5bhiriq5dVUOeoXSH1GDpSPcQRhgqHxiMPPbwE_oEJnHZ2rIMOOuxT5Glhh2Q_CMtSNkZth5JO0MognqzOSsPQ0dYU_VYkEo30DL7ZOgkO5XW4bhCS4QPzHBXCfxp8n--gFcxiEsqZBLPVfHBBSWPmbvW-YFAyLQgIhJECz0AHDtkTh2eCtUzPCTEolnSQsFto0smJ2YAXoz7RhCKcVhJde91bgXI_oYtlJD5_TFq57DCBXs2yZssJWySKMFkF6g2_tU0Tcv4QQpb97FqZSFFfOdsSdotnilXRZs4x6CBKXLvddWRJfajVq3j8oN8parVD2aQ.jpg",
-      "sourceChannel": null,
-      "status": "active"
+      "sourceChannel": "Сенс Просвет",
+      "status": "active",
+      "category": "practice",
+      "price": "Уточняйте при записи",
+      "summary": "Подробности и программа — в оригинальном посте канала.",
+      "managerHandle": "@senscafe",
+      "tags": [],
+      "timeStart": null,
+      "timeEnd": null,
+      "timeDisplay": "вечер",
+      "isFlagship": false
     },
     {
       "id": "post-8950",
@@ -1276,8 +1374,21 @@
       "title": "Новогодняя ночь",
       "date": "2026-12-31",
       "coverUrl": "https://cdn4.telesco.pe/file/SeMwFIAPaIlwPdtnuvcbk9mechXcqXW0nILMWBCIgE0IiEXfoh0TN73ppmihqXoUFRJyLuHbeQvkSb8I6fH0d7pLjQA0YR9GMp6LpeBwVZ0RwiS2NxytJM94u-28Kc1LyTqztO7LeZkgoeDEfUd4zuVR4rjX6-PXJ_wa0nj7kVj5Iv-HZBV_sCtmjofzqW_71PPIzYQHpOzEqQxQmvQCkLK-e2wriqJzYlFpdv87Dko7ZFATG75cDtm-w1ctGKuGWaCtP8fTO9BOQV9Mu8oeUn0XlxF6KRVJ3gyFcLh7rRR3v1-ciRDJfOYMG2e29hhDCdQrMHc7FD1VmUJh_swomg.jpg",
-      "sourceChannel": null,
-      "status": "active"
+      "sourceChannel": "Сенс Просвет",
+      "status": "active",
+      "timeStart": "22:30",
+      "timeEnd": "06:00",
+      "timeDisplay": "22:30 – 06:00",
+      "category": "party",
+      "isFlagship": true,
+      "summary": "Новогодняя Ночь 2️⃣0️⃣2️⃣7️⃣ 31 декабря, 22.30 - 06.00 Мы совершенно обожаем Новый Год, и приглашаем разделить эту ночь с нами.",
+      "price": "6500 р. соло / 11 000 р. парный",
+      "managerHandle": "@daria_live_love",
+      "tags": [
+        "Вайб-чек"
+      ],
+      "isRestrictedPreview": false,
+      "fromDigest": true
     },
     {
       "id": "post-8916",
@@ -1312,7 +1423,16 @@
       "date": "2027-01-16",
       "coverUrl": "https://cdn4.telesco.pe/file/LSVlbBgYbL3UuWx3umiVHJ53FR5qJ9Z9-u8mAIdLlYh7rUrn18u-otaBsUfefH2r97_yTryAW4AUpotX5t9gH7TqVaMMJD2E_42fUzWXbXS8_tiGjX_VvXNk5195IsecgqvbN6jGthYuQl2GheMgu6TltQMOKgv6loLv6y5kAT0AiMebzYkzBAjsesasUzD_UcDAng23qlPs-nyYFUAxrGTE-OG8givFlGOGmxfJXdGtfW6_q4pUYFrJg6KtSNHI7OLz0PgS3QHNN6qroShi6QaZpGWc_k4YB_Wpm2Zv1TaOoFrsZ-dlwk3b4MhxZziqoCQg76LDloqYBUatoGYSdQ.jpg",
       "sourceChannel": "mi scusi prod.",
-      "status": "active"
+      "status": "active",
+      "category": "party",
+      "price": "Уточняйте при записи",
+      "summary": "Подробности и программа — в оригинальном посте канала.",
+      "managerHandle": "@senscafe",
+      "tags": [],
+      "timeStart": null,
+      "timeEnd": null,
+      "timeDisplay": "вечер",
+      "isFlagship": false
     }
   ]
 }
