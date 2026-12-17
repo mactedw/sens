@@ -565,25 +565,34 @@ function extractTags(text, section, priceStr) {
 }
 
 function classifyCategory(title, text, section) {
+  const titleLower = (title || '').toLowerCase();
   const hay = `${title} ${text}`.toLowerCase();
+
+  // Check explicit dating / games titles first (before generic "вечеринка" word in body text)
+  if (/dating|дейтинг|знакомств|игротека|эротическая\s+игра/i.test(titleLower)) {
+    return 'dating';
+  }
   if (
     section === 'night' ||
     section === 'main' ||
-    /kinky|бдсм\s*бал|punk\s*night|true\s*blood|новогодняя\s*ночь|хогвартс|шалость|вечеринк|ночь\s+поцелуев|кино-?ночь/i.test(
-      hay
+    /kinky|бдсм\s*бал|punk\s*night|true\s*blood|новогодняя\s*ночь|хогвартс|шалость|ночь\s+поцелуев|кино-?ночь|рагнар[её]к|горячая\s+ночь|поли-?вписка/i.test(
+      titleLower
     )
   ) {
     return 'party';
   }
-  if (/dating|знакомств|игротека|эротическая\s+игра/i.test(hay)) {
-    return 'dating';
-  }
   if (
-    /лекци|практикум|мастер-?класс|школа\s+начинающей|терапия|праймал|тантрич|проявленность|психологи|сенспросвет|девичник|фотоартпросвет|сосать или не сосать/i.test(
-      hay
+    /лекци|практикум|мастер-?класс|школа\s+начинающей|терапия|праймал|тантрич|проявленность|психологи|сенспросвет|девичник|фотоартпросвет|сосать или не сосать|доминирован|бондаж|полиамори|свинг|swing/i.test(
+      titleLower
     )
   ) {
     return 'practice';
+  }
+  if (/dating|знакомств|игротека/i.test(hay)) {
+    return 'dating';
+  }
+  if (/вечеринк|бал|ночь/i.test(titleLower)) {
+    return 'party';
   }
   return 'timecafe';
 }
@@ -663,16 +672,18 @@ function isNonEventOrNoisePost(msg) {
   if (fwd.includes('жить вместе')) return true;
   // Photo recaps
   if (/красивое-показываем|фотоотч[её]т/i.test(lower)) return true;
-  // Pure reminders / promos / dress-code / chat launches
+  // Pure reminders / promos / dress-code / chat launches / weekend roundups / teasers
+  const firstClean = cleanEmojiJunk(msg.lines[0] || '');
   if (
-    /^(напоминалка|уже завтра|чатик|дресс-код на|тематические выходные|воскресные делишки|целовать фореста|целоваться и пиздиться)/i.test(
-      cleanEmojiJunk(msg.lines[0] || '')
+    /^(напоминалка|уже завтра|чатик|дресс-код на|тематические выходные|жаркие выходные|жаркая суббота|анонс мероприятий|каждую пятницу|воскресные делишки|целовать фореста|целоваться и пиздиться|а можно без костюма|мур мяу|приветствую вас|а ты когда-нибудь)/i.test(
+      firstClean
     )
   ) {
     return true;
   }
+  if (/^\d{1,2}[:.]\d{2}\s*[–—-]\s*\d{1,2}[:.]\d{2}$/.test(firstClean)) return true;
   if (/чатик .* запущен|дресс-код на/i.test(lower) && lower.length < 900) return true;
-  if (/напоминалка|воскресные делишки|тематические выходные/i.test(lower)) return true;
+  if (/напоминалка|воскресные делишки|тематические выходные|жаркие выходные/i.test(lower)) return true;
 
   return false;
 }
@@ -709,10 +720,14 @@ export function buildEventsDataset({ messages, existingEvents = [], overridesCon
   // 1. Parse all weekly digests (authoritative week skeleton)
   const digests = messages.filter(isWeeklyDigest);
   const coveredPostIds = new Set();
+  const digestWeeksCovered = new Set();
 
   for (const digestMsg of digests) {
     const digestItems = parseWeeklyDigest(digestMsg);
     for (const item of digestItems) {
+      if (item.section !== 'main') {
+        digestWeeksCovered.add(getMondayOfWeek(item.date));
+      }
       const linkedMsg = item.postId ? msgById.get(item.postId) : null;
       if (item.postId) coveredPostIds.add(item.postId);
 
@@ -724,8 +739,8 @@ export function buildEventsDataset({ messages, existingEvents = [], overridesCon
           if (isNonEventOrNoisePost(m)) return false;
           const mDate = extractEventDateFromPost(m.rawText, m.postDayIso);
           if (mDate !== item.date) return false;
-          const mNorm = normalizeTextForMatch(m.rawText.slice(0, 220));
-          return itemNorm.split(' ').some((w) => w.length >= 5 && mNorm.includes(w));
+          const mNorm = normalizeTextForMatch(m.rawText.slice(0, 260));
+          return itemNorm.split(' ').some((w) => w.length >= 4 && mNorm.includes(w));
         });
         if (matchedMsg) coveredPostIds.add(matchedMsg.postId);
       }
@@ -762,11 +777,12 @@ export function buildEventsDataset({ messages, existingEvents = [], overridesCon
       // Deduplicate against an existing event on the same date with overlapping title
       const dupKey = findDuplicateKey(eventsByKey, item.date, item.title, item.postId);
       const key = dupKey || stableId;
+      const prevEvent = eventsByKey.get(key);
 
       eventsByKey.set(key, {
         id: key,
-        postId: item.postId || matchedMsg?.postId || null,
-        postUrl: item.postUrl || matchedMsg?.postUrl || digestMsg.postUrl,
+        postId: item.postId || matchedMsg?.postId || prevEvent?.postId || null,
+        postUrl: item.postUrl || matchedMsg?.postUrl || prevEvent?.postUrl || digestMsg.postUrl,
         title: cleanTitle(item.title),
         date: item.date,
         timeStart: finalTime.timeStart,
@@ -778,15 +794,22 @@ export function buildEventsDataset({ messages, existingEvents = [], overridesCon
         price,
         managerHandle,
         tags,
-        coverUrl: matchedMsg?.coverUrl || null,
-        sourceChannel: matchedMsg?.forwardedFrom || ((item.postUrl || '').includes('bastion') ? 'bastión' : null),
+        coverUrl: matchedMsg?.coverUrl || prevEvent?.coverUrl || null,
+        sourceChannel: matchedMsg?.forwardedFrom || prevEvent?.sourceChannel || ((item.postUrl || '').includes('bastion') ? 'bastión' : null),
         isRestrictedPreview: Boolean(matchedMsg?.isRestricted || (item.postUrl || '').includes('bastion_f22')),
         fromDigest: true,
       });
     }
   }
 
-  // 2. Parse standalone event announcements not yet covered by digests
+  // Remove any previously saved non-digest noise inside weeks that now have an authoritative digest
+  for (const [k, ev] of [...eventsByKey.entries()]) {
+    if (!ev.fromDigest && digestWeeksCovered.has(getMondayOfWeek(ev.date))) {
+      eventsByKey.delete(k);
+    }
+  }
+
+  // 2. Parse standalone event announcements not yet covered by digests (mainly next week & future flagships)
   for (const msg of messages) {
     if (coveredPostIds.has(msg.postId)) continue;
     if (isNonEventOrNoisePost(msg)) continue;
@@ -794,8 +817,14 @@ export function buildEventsDataset({ messages, existingEvents = [], overridesCon
     const eventDate = extractEventDateFromPost(msg.rawText, msg.postDayIso);
     if (!eventDate) continue;
 
+    // If this week already has an authoritative weekly digest "питер | sens", skip standalone posts to avoid promo/teaser noise
+    if (digestWeeksCovered.has(getMondayOfWeek(eventDate))) continue;
+
     // Extract best title from first meaningful line
-    const firstTitleLine = msg.lines.find((l) => cleanTitle(l).length >= 4);
+    const firstTitleLine = msg.lines.find((l) => {
+      const cleaned = cleanTitle(l);
+      return cleaned.length >= 4 && !/^\d{1,2}[:.]\d{2}/.test(cleaned);
+    });
     const title = cleanTitle(firstTitleLine || '');
     if (!title || title.length < 4) continue;
 
