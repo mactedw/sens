@@ -465,7 +465,7 @@ export function App() {
                     <span
                       key={cat}
                       className="day-dot"
-                      style={{ background: CATEGORIES[cat].color }}
+                      style={{ background: (CATEGORIES[cat] ?? CATEGORIES.timecafe).color }}
                     />
                   ))}
                 </span>
@@ -578,7 +578,7 @@ export function App() {
                 )}
 
                 {group.items.map((ev) => {
-                  const cat = CATEGORIES[ev.category];
+                  const cat = CATEGORIES[ev.category] ?? CATEGORIES.timecafe;
                   const status = ev.status || 'active';
                   const isCancelled = status === 'cancelled';
                   const showThumb = !isPastWeek;

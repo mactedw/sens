@@ -146,6 +146,8 @@ export function isTombstoned(tombstones, { postId, date, title }) {
   return false;
 }
 
+const VALID_CATS = new Set(['party', 'timecafe', 'practice', 'dating']);
+
 export function enforceCoverRules(events, currentWeekStart) {
   return events.map((e) => {
     const validCover =
@@ -155,9 +157,19 @@ export function enforceCoverRules(events, currentWeekStart) {
         e.coverUrl.startsWith('data:image/'))
         ? e.coverUrl
         : null;
+    const safeCategory = VALID_CATS.has(e.category)
+      ? e.category
+      : classifyCategory(e.title || '', e.summary || '', 'evening');
     return {
       ...e,
+      category: safeCategory,
       status: e.status || 'active',
+      isFlagship: Boolean(e.isFlagship),
+      tags: Array.isArray(e.tags) ? e.tags : [],
+      price: e.price || 'Уточняйте при записи',
+      managerHandle: e.managerHandle || '@senscafe',
+      timeDisplay: e.timeDisplay || (e.timeStart && e.timeEnd ? `${e.timeStart} – ${e.timeEnd}` : 'вечер'),
+      summary: e.summary || 'Подробности и программа — в оригинальном посте канала.',
       coverUrl: e.date < currentWeekStart ? null : validCover,
     };
   });
@@ -800,7 +812,18 @@ export function buildEventsDataset({
     }
 
     eventsByKey.set(key, {
+      ...prev,
       ...incoming,
+      title: incoming.title || prev.title,
+      category: incoming.category || prev.category,
+      price: incoming.price || prev.price,
+      summary: incoming.summary || prev.summary,
+      managerHandle: incoming.managerHandle || prev.managerHandle,
+      tags: Array.isArray(incoming.tags) ? incoming.tags : prev.tags || [],
+      timeStart: incoming.timeStart ?? prev.timeStart ?? null,
+      timeEnd: incoming.timeEnd ?? prev.timeEnd ?? null,
+      timeDisplay: incoming.timeDisplay || prev.timeDisplay || 'вечер',
+      isFlagship: incoming.isFlagship ?? prev.isFlagship ?? false,
       status: prev.status || incoming.status || 'active',
       coverUrl: incoming.coverUrl || prev.coverUrl || null,
     });

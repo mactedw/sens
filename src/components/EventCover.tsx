@@ -11,7 +11,7 @@ interface EventCoverProps {
 }
 
 function CategoryGlyph({ category, size }: { category: EventCategory; size: number }) {
-  const color = CATEGORIES[category].color;
+  const color = (CATEGORIES[category] ?? CATEGORIES.timecafe).color;
   switch (category) {
     case 'party':
       return <Flame size={size} color={color} strokeWidth={1.6} />;
@@ -21,6 +21,8 @@ function CategoryGlyph({ category, size }: { category: EventCategory; size: numb
       return <Sparkles size={size} color={color} strokeWidth={1.6} />;
     case 'dating':
       return <Heart size={size} color={color} strokeWidth={1.6} />;
+    default:
+      return <Coffee size={size} color={color} strokeWidth={1.6} />;
   }
 }
 
@@ -47,7 +49,7 @@ export function EventCover({ coverUrl, category, alt, iconSize = 24 }: EventCove
   return (
     <div
       className="cover-fallback"
-      style={{ background: CATEGORIES[category].gradient }}
+      style={{ background: (CATEGORIES[category] ?? CATEGORIES.timecafe).gradient }}
       aria-hidden="true"
     >
       <CategoryGlyph category={category} size={iconSize} />

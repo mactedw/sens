@@ -54,7 +54,7 @@ export function EventDetailSheet({
 
   if (!event) return null;
 
-  const cat = CATEGORIES[event.category];
+  const cat = CATEGORIES[event.category] ?? CATEGORIES.timecafe;
   const status = event.status || 'active';
   const dateLabel = formatHumanDate(event.date, true);
 
@@ -130,7 +130,7 @@ export function EventDetailSheet({
           </div>
         </div>
 
-        {event.tags.length > 0 && (
+        {Array.isArray(event.tags) && event.tags.length > 0 && (
           <div className="sheet-tags">
             {event.tags.map((tag) => (
               <span key={tag} className="sheet-tag">
