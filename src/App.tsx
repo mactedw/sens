@@ -14,12 +14,13 @@ import {
   Sparkles,
   Users,
 } from 'lucide-react';
-import type { CalendarEvent, EventCategory, EventsPayload } from './types';
+import type { CalendarEvent, EventCategory, EventsPayload, RulesConfig } from './types';
 import { CATEGORIES, CATEGORY_LIST } from './utils/categories';
 import {
   fetchSchedule,
   hideAdminEvent,
   saveAdminEvent,
+  saveAdminRules,
   triggerChannelSync,
 } from './utils/api';
 import {
@@ -39,7 +40,7 @@ import {
 } from './utils/telegram';
 import { EventCover } from './components/EventCover';
 import { EventDetailSheet } from './components/EventDetailSheet';
-import { RulesSheet } from './components/RulesSheet';
+import { FALLBACK_RULES, RulesSheet } from './components/RulesSheet';
 import { AdminEventSheet } from './components/AdminEventSheet';
 import { AdminTeamSheet } from './components/AdminTeamSheet';
 
@@ -224,6 +225,12 @@ export function App() {
     await saveAdminEvent({ ...ev, status: ev.postUrl ? 'active' : 'coming_soon' });
     await reloadSchedule();
     showToast(`«${ev.title}» возвращено в афишу`);
+  };
+
+  const handleSaveRules = async (nextRules: RulesConfig) => {
+    await saveAdminRules(nextRules);
+    await reloadSchedule();
+    showToast('Правила клуба обновлены');
   };
 
   const handleManualSync = async () => {
@@ -694,7 +701,13 @@ export function App() {
       />
 
       {/* Club Rules Bottom Sheet */}
-      <RulesSheet open={rulesOpen} onClose={() => setRulesOpen(false)} />
+      <RulesSheet
+        open={rulesOpen}
+        rules={payload?.rules || FALLBACK_RULES}
+        isAdmin={isAdmin}
+        onSaveRules={handleSaveRules}
+        onClose={() => setRulesOpen(false)}
+      />
 
       {/* Admin Create / Edit Event Sheet */}
       {isAdmin && (

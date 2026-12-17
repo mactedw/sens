@@ -13,6 +13,35 @@ const SEED_PATH = path.join(ROOT_DIR, 'public', 'events.json');
 const LOCAL_STORE_PATH = path.join(ROOT_DIR, '.local-store.json');
 const REDIS_KEY = 'senscafe:store:v1';
 
+export const DEFAULT_RULES = {
+  badge: 'Памятка гостя 18+',
+  heading: 'Как попасть в SensCafe',
+  intro:
+    'Закрытый секс-позитивный клуб и тайм-кафе в Санкт-Петербурге (район Театральной площади). Вход строго по предварительной записи.',
+  items: [
+    {
+      title: 'Активное согласие — база.',
+      text: 'Любой контакт и взаимодействие возможны только при явном согласии; границы можно остановить в любой момент.',
+    },
+    {
+      title: 'Конфиденциальность адреса.',
+      text: 'Точный адрес выдаётся после записи — его запрещено публиковать в открытых источниках.',
+    },
+    {
+      title: 'Формат тайм-кафе.',
+      text: 'В будни обычно действует тариф тайм-кафе (чай и снеки включены) + донейшен ведущему. На ночные вечеринки — отдельный билет и дресс-код.',
+    },
+    {
+      title: 'Без лишнего.',
+      text: 'Запрещены наркотики, сильное опьянение, коммерческие услуги и нежелательные сообщения подписчикам канала.',
+    },
+  ],
+  contactLabel: 'Написать администратору @SensCafe',
+  contactHandle: '@SensCafe',
+  fullRulesLabel: 'Читать полные правила клуба',
+  fullRulesUrl: 'https://t.me/sensualcafe/763',
+};
+
 function getUpstashConfig() {
   const url = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL || '';
   const token = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN || '';
@@ -62,6 +91,7 @@ async function loadSeedStore() {
       updatedAt: seed.updatedAt || new Date().toISOString(),
       currentWeekStart,
       events: enforceCoverRules(seed.events || [], currentWeekStart),
+      rules: DEFAULT_RULES,
       tombstones: [],
       admins: [],
     };
@@ -72,6 +102,7 @@ async function loadSeedStore() {
       updatedAt: new Date().toISOString(),
       currentWeekStart,
       events: [],
+      rules: DEFAULT_RULES,
       tombstones: [],
       admins: [],
     };
@@ -108,6 +139,7 @@ export async function readStore() {
   // Always normalize covers for the live MSK current week
   store.currentWeekStart = currentWeekStart;
   store.events = enforceCoverRules(store.events || [], currentWeekStart);
+  store.rules = store.rules && Array.isArray(store.rules.items) ? store.rules : DEFAULT_RULES;
   store.tombstones = Array.isArray(store.tombstones) ? store.tombstones : [];
   store.admins = Array.isArray(store.admins) ? store.admins : [];
 
@@ -128,6 +160,7 @@ export async function writeStore(store) {
       if (a.date !== b.date) return a.date.localeCompare(b.date);
       return (a.timeStart || '99:99').localeCompare(b.timeStart || '99:99');
     }),
+    rules: store.rules && Array.isArray(store.rules.items) ? store.rules : DEFAULT_RULES,
     tombstones: Array.isArray(store.tombstones) ? store.tombstones.slice(-400) : [],
     admins: Array.isArray(store.admins) ? store.admins : [],
   };

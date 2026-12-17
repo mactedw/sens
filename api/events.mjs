@@ -21,6 +21,7 @@ export default async function handler(req, res) {
       updatedAt: store.updatedAt,
       currentWeekStart: store.currentWeekStart,
       events,
+      rules: store.rules,
       isAdmin,
       adminUser,
       storageMode: getStorageMode(),

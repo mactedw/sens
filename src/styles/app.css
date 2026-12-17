@@ -1439,6 +1439,34 @@ button {
   color: #f68aa2;
 }
 
+/* Admin Rules Editor */
+.admin-rules-editor-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.admin-rule-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 9px;
+  border-radius: 12px;
+  background: rgba(255, 244, 240, 0.03);
+  border: 1px solid var(--border);
+}
+
+.admin-rule-card-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.admin-rule-card-head input {
+  flex: 1;
+  padding: 7px 10px;
+}
+
 /* Toast */
 .toast-banner {
   position: fixed;

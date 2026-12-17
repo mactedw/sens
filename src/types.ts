@@ -49,12 +49,29 @@ export interface AdminEntry {
   fromEnv?: boolean;
 }
 
+export interface RuleItem {
+  title: string;
+  text: string;
+}
+
+export interface RulesConfig {
+  badge: string;
+  heading: string;
+  intro: string;
+  items: RuleItem[];
+  contactLabel: string;
+  contactHandle: string;
+  fullRulesLabel: string;
+  fullRulesUrl: string;
+}
+
 export interface EventsPayload {
   channel: string;
   channelTitle: string;
   updatedAt: string;
   currentWeekStart: string; // YYYY-MM-DD (Monday of MSK week)
   events: CalendarEvent[];
+  rules?: RulesConfig;
   /** Only returned to authenticated admins */
   isAdmin?: boolean;
   adminUser?: AdminUserInfo | null;

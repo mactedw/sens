@@ -1,4 +1,4 @@
-import type { AdminEntry, CalendarEvent, EventsPayload } from '../types';
+import type { AdminEntry, CalendarEvent, EventsPayload, RulesConfig } from '../types';
 import { getTelegramWebApp } from './telegram';
 
 function getAuthHeaders(): Record<string, string> {
@@ -119,4 +119,17 @@ export async function removeAdminEntry(value: string): Promise<AdminEntry[]> {
     throw new Error(data?.error || `Ошибка удаления (HTTP ${res.status})`);
   }
   return data.admins || [];
+}
+
+export async function saveAdminRules(rules: RulesConfig): Promise<RulesConfig> {
+  const res = await fetch('/api/admin/rules', {
+    method: 'POST',
+    headers: getAuthHeaders(),
+    body: JSON.stringify(rules),
+  });
+  const data = await res.json();
+  if (!res.ok) {
+    throw new Error(data?.error || `Ошибка сохранения правил (HTTP ${res.status})`);
+  }
+  return data.rules as RulesConfig;
 }

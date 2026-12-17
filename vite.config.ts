@@ -12,6 +12,7 @@ function localApiPlugin(): Plugin {
     '/api/events': 'api/events.mjs',
     '/api/admin/event': 'api/admin/event.mjs',
     '/api/admin/admins': 'api/admin/admins.mjs',
+    '/api/admin/rules': 'api/admin/rules.mjs',
     '/api/sync': 'api/sync.mjs',
   };
 
