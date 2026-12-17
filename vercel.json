@@ -1,5 +1,8 @@
 {
-  "rewrites": [
-    { "source": "/api/(.*)", "destination": "/api/$1" }
-  ]
+  "functions": {
+    "api/**/*.mjs": {
+      "includeFiles": "public/events.json",
+      "maxDuration": 30
+    }
+  }
 }
