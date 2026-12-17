@@ -13,6 +13,7 @@ import type { CalendarEvent } from '../types';
 import { CATEGORIES } from '../utils/categories';
 import { formatHumanDate } from '../utils/dates';
 import { buildBookingUrl, getTelegramWebApp, openTelegramUrl } from '../utils/telegram';
+import { trackEvent } from '../utils/api';
 import { EventCover } from './EventCover';
 
 interface EventDetailSheetProps {
@@ -144,7 +145,10 @@ export function EventDetailSheet({
           {!isPastWeek && !isCancelled && (
             <button
               className="btn-primary"
-              onClick={() => openTelegramUrl(bookingUrl)}
+              onClick={() => {
+                trackEvent('event_book', { eventId: event.id });
+                openTelegramUrl(bookingUrl);
+              }}
             >
               <MessageCircle size={17} />
               {isSoldOut
@@ -164,7 +168,10 @@ export function EventDetailSheet({
           {event.postUrl && (
             <button
               className={isPastWeek || isCancelled ? 'btn-primary' : 'btn-secondary'}
-              onClick={() => openTelegramUrl(event.postUrl!)}
+              onClick={() => {
+                trackEvent('event_post', { eventId: event.id });
+                openTelegramUrl(event.postUrl!);
+              }}
             >
               <ExternalLink size={16} />
               Открыть пост полностью

@@ -8,10 +8,10 @@ export default async function handler(req, res) {
 
   try {
     const store = await readStore();
-    const { isAdmin, adminUser } = resolveAdminContext(req, store.admins);
+    const { isStaff, role, adminUser } = resolveAdminContext(req, store.admins);
 
     const hiddenCount = store.events.filter((e) => e.status === 'hidden').length;
-    const events = isAdmin
+    const events = isStaff
       ? store.events
       : store.events.filter((e) => e.status !== 'hidden');
 
@@ -22,10 +22,11 @@ export default async function handler(req, res) {
       currentWeekStart: store.currentWeekStart,
       events,
       rules: store.rules,
-      isAdmin,
+      isAdmin: isStaff,
+      role,
       adminUser,
       storageMode: getStorageMode(),
-      hiddenCount: isAdmin ? hiddenCount : undefined,
+      hiddenCount: isStaff ? hiddenCount : undefined,
     });
   } catch (err) {
     console.error('[api/events] Error:', err);

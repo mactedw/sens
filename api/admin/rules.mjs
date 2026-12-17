@@ -8,9 +8,9 @@ export default async function handler(req, res) {
 
   try {
     const store = await readStore();
-    const { isAdmin } = resolveAdminContext(req, store.admins);
-    if (!isAdmin) {
-      return sendJson(res, 403, { error: 'Доступ только для администраторов SensCafe' });
+    const { isFullAdmin } = resolveAdminContext(req, store.admins);
+    if (!isFullAdmin) {
+      return sendJson(res, 403, { error: 'Изменять правила могут только администраторы' });
     }
 
     const body = await readJsonBody(req);

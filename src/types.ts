@@ -35,18 +35,57 @@ export interface Tombstone {
   hiddenAt: string;
 }
 
+export type AdminRole = 'admin' | 'moderator';
+
 export interface AdminUserInfo {
   id: number;
   username: string | null;
   firstName: string | null;
+  role: AdminRole;
   isOwner: boolean;
 }
 
 export interface AdminEntry {
   value: string; // Telegram numeric ID (e.g. "123456789") or "@username"
+  role?: AdminRole; // defaults to 'admin' for legacy entries
   label?: string;
   addedAt?: string;
   fromEnv?: boolean;
+}
+
+export interface EventStatItem {
+  eventId: string;
+  title: string;
+  date: string;
+  category: EventCategory;
+  isUpcoming: boolean;
+  views: number;
+  bookings: number;
+  postClicks: number;
+  conversionPct: number;
+}
+
+export interface CategoryStatItem {
+  category: EventCategory;
+  views: number;
+  bookings: number;
+  conversionPct: number;
+}
+
+export interface AnalyticsSummary {
+  uniqueToday: number;
+  unique7d: number;
+  uniqueAll: number;
+  opensToday: number;
+  opensAll: number;
+  totalViews: number;
+  totalBookings: number;
+  totalPostClicks: number;
+  rulesOpens: number;
+  pastWeekViews: number;
+  categoryStats: CategoryStatItem[];
+  dailyOpens: Array<{ date: string; opens: number; unique: number }>;
+  topEvents: EventStatItem[];
 }
 
 export interface RuleItem {
@@ -72,8 +111,9 @@ export interface EventsPayload {
   currentWeekStart: string; // YYYY-MM-DD (Monday of MSK week)
   events: CalendarEvent[];
   rules?: RulesConfig;
-  /** Only returned to authenticated admins */
+  /** Only returned to authenticated staff (admin or moderator) */
   isAdmin?: boolean;
+  role?: AdminRole | null;
   adminUser?: AdminUserInfo | null;
   storageMode?: 'upstash' | 'local' | 'static';
   hiddenCount?: number;

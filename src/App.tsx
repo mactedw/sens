@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Archive,
+  BarChart3,
   ChevronLeft,
   ChevronRight,
   Clock,
@@ -21,6 +22,7 @@ import {
   hideAdminEvent,
   saveAdminEvent,
   saveAdminRules,
+  trackEvent,
   triggerChannelSync,
 } from './utils/api';
 import {
@@ -43,6 +45,7 @@ import { EventDetailSheet } from './components/EventDetailSheet';
 import { FALLBACK_RULES, RulesSheet } from './components/RulesSheet';
 import { AdminEventSheet } from './components/AdminEventSheet';
 import { AdminTeamSheet } from './components/AdminTeamSheet';
+import { AdminStatsSheet } from './components/AdminStatsSheet';
 
 export function App() {
   const [payload, setPayload] = useState<EventsPayload | null>(null);
@@ -64,6 +67,7 @@ export function App() {
   const [editingEvent, setEditingEvent] = useState<CalendarEvent | null>(null);
   const [teamSheetOpen, setTeamSheetOpen] = useState(false);
   const [teamSheetTab, setTeamSheetTab] = useState<'hidden' | 'admins'>('hidden');
+  const [statsOpen, setStatsOpen] = useState(false);
   const [syncing, setSyncing] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
 
@@ -89,9 +93,12 @@ export function App() {
   useEffect(() => {
     initTelegramApp();
     reloadSchedule();
+    trackEvent('app_open');
   }, [reloadSchedule]);
 
-  const isAdmin = Boolean(payload?.isAdmin);
+  const isStaff = Boolean(payload?.isAdmin);
+  const userRole = payload?.role ?? (payload?.isAdmin ? 'admin' : null);
+  const isFullAdmin = userRole === 'admin';
   const allEvents = payload?.events ?? [];
 
   const hiddenEvents = useMemo(
@@ -172,6 +179,9 @@ export function App() {
   const handleShiftWeek = (deltaWeeks: number) => {
     hapticSelection();
     const next = addDays(weekMonday, deltaWeeks * 7);
+    if (next < currentWeekMonday) {
+      trackEvent('past_week');
+    }
     setWeekMonday(next);
     setSelectedDay(null);
   };
@@ -189,11 +199,15 @@ export function App() {
 
   const handleSelectCategory = (cat: EventCategory | 'all') => {
     hapticSelection();
+    if (cat !== 'all') {
+      trackEvent('filter_click', { category: cat });
+    }
     setActiveCategory(cat);
   };
 
   const handleOpenEvent = (ev: CalendarEvent) => {
     hapticLight();
+    trackEvent('event_open', { eventId: ev.id });
     setSelectedEvent(ev);
   };
 
@@ -288,17 +302,17 @@ export function App() {
         </div>
 
         <div className="topbar-actions">
-          {isAdmin && (
+          {isStaff && (
             <button
               className={`admin-mode-btn ${adminMode ? 'active' : ''}`}
               onClick={() => {
                 hapticSelection();
                 setAdminMode((v) => !v);
               }}
-              aria-label="Режим администратора"
+              aria-label="Режим управления"
             >
               <Settings size={15} />
-              <span>Админ</span>
+              <span>{isFullAdmin ? 'Админ' : 'Модер'}</span>
             </button>
           )}
 
@@ -306,6 +320,7 @@ export function App() {
             className="rules-btn"
             onClick={() => {
               hapticLight();
+              trackEvent('rules_open');
               setRulesOpen(true);
             }}
           >
@@ -315,9 +330,12 @@ export function App() {
         </div>
       </header>
 
-      {/* Admin Action Bar (visible ONLY to verified admins when Admin Mode is ON) */}
-      {isAdmin && adminMode && (
-        <section className="admin-bar" aria-label="Панель администратора">
+      {/* Staff Action Bar (Moderator: events + sync + hidden; Full Admin: + Stats + Team) */}
+      {isStaff && adminMode && (
+        <section
+          className={`admin-bar ${isFullAdmin ? 'is-full-admin' : 'is-moderator'}`}
+          aria-label="Панель управления"
+        >
           <button className="admin-bar-btn primary" onClick={handleOpenCreate}>
             <Plus size={15} />
             Событие
@@ -344,17 +362,32 @@ export function App() {
             Скрытые ({hiddenEvents.length})
           </button>
 
-          <button
-            className="admin-bar-btn"
-            onClick={() => {
-              hapticSelection();
-              setTeamSheetTab('admins');
-              setTeamSheetOpen(true);
-            }}
-          >
-            <Users size={14} />
-            Админы
-          </button>
+          {isFullAdmin && (
+            <button
+              className="admin-bar-btn"
+              onClick={() => {
+                hapticLight();
+                setStatsOpen(true);
+              }}
+            >
+              <BarChart3 size={14} />
+              Стата
+            </button>
+          )}
+
+          {isFullAdmin && (
+            <button
+              className="admin-bar-btn"
+              onClick={() => {
+                hapticSelection();
+                setTeamSheetTab('admins');
+                setTeamSheetOpen(true);
+              }}
+            >
+              <Users size={14} />
+              Команда
+            </button>
+          )}
         </section>
       )}
 
@@ -649,7 +682,7 @@ export function App() {
                         </div>
                       </button>
 
-                      {isAdmin && adminMode && (
+                      {isStaff && adminMode && (
                         <button
                           className="card-admin-edit-btn"
                           onClick={(e) => {
@@ -695,22 +728,22 @@ export function App() {
       <EventDetailSheet
         event={selectedEvent}
         isPastWeek={selectedEventIsPastWeek}
-        adminMode={isAdmin && adminMode}
+        adminMode={isStaff && adminMode}
         onEdit={handleOpenEdit}
         onClose={() => setSelectedEvent(null)}
       />
 
-      {/* Club Rules Bottom Sheet */}
+      {/* Club Rules Bottom Sheet (edit button ONLY for full admins, hidden from moderators!) */}
       <RulesSheet
         open={rulesOpen}
         rules={payload?.rules || FALLBACK_RULES}
-        isAdmin={isAdmin}
-        onSaveRules={handleSaveRules}
+        isAdmin={isFullAdmin}
+        onSaveRules={isFullAdmin ? handleSaveRules : undefined}
         onClose={() => setRulesOpen(false)}
       />
 
-      {/* Admin Create / Edit Event Sheet */}
-      {isAdmin && (
+      {/* Staff Create / Edit Event Sheet (admin + moderator) */}
+      {isStaff && (
         <AdminEventSheet
           open={editorOpen}
           initialEvent={editingEvent}
@@ -722,16 +755,22 @@ export function App() {
         />
       )}
 
-      {/* Admin Hidden Events & Team Sheet */}
-      {isAdmin && (
+      {/* Hidden Events & Team Sheet (Team tab ONLY for full admins!) */}
+      {isStaff && (
         <AdminTeamSheet
           open={teamSheetOpen}
           initialTab={teamSheetTab}
+          canManageTeam={isFullAdmin}
           hiddenEvents={hiddenEvents}
           onClose={() => setTeamSheetOpen(false)}
           onRestoreEvent={handleRestoreEvent}
           onEditEvent={handleOpenEdit}
         />
+      )}
+
+      {/* Analytics Dashboard Sheet (ONLY for full admins!) */}
+      {isFullAdmin && (
+        <AdminStatsSheet open={statsOpen} onClose={() => setStatsOpen(false)} />
       )}
     </div>
   );

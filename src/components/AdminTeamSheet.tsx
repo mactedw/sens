@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react';
 import { Eye, Loader2, Pencil, RotateCcw, Shield, Trash2, UserPlus, X } from 'lucide-react';
-import type { AdminEntry, CalendarEvent } from '../types';
-import { addAdminEntry, fetchAdminsList, removeAdminEntry } from '../utils/api';
+import type { AdminEntry, AdminRole, CalendarEvent } from '../types';
+import { fetchAdminsList, removeAdminEntry, saveAdminEntry } from '../utils/api';
 import { formatHumanDate } from '../utils/dates';
 import { getTelegramWebApp, hapticLight, hapticSelection } from '../utils/telegram';
 
 interface AdminTeamSheetProps {
   open: boolean;
   initialTab: 'hidden' | 'admins';
+  canManageTeam: boolean;
   hiddenEvents: CalendarEvent[];
   onClose: () => void;
   onRestoreEvent: (ev: CalendarEvent) => Promise<void>;
@@ -17,29 +18,32 @@ interface AdminTeamSheetProps {
 export function AdminTeamSheet({
   open,
   initialTab,
+  canManageTeam,
   hiddenEvents,
   onClose,
   onRestoreEvent,
   onEditEvent,
 }: AdminTeamSheetProps) {
-  const [tab, setTab] = useState<'hidden' | 'admins'>(initialTab);
+  const [tab, setTab] = useState<'hidden' | 'admins'>(canManageTeam ? initialTab : 'hidden');
   const [admins, setAdmins] = useState<AdminEntry[]>([]);
   const [loadingAdmins, setLoadingAdmins] = useState(false);
   const [newValue, setNewValue] = useState('');
   const [newLabel, setNewLabel] = useState('');
+  const [newRole, setNewRole] = useState<AdminRole>('moderator');
   const [busyId, setBusyId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!open) return;
-    setTab(initialTab);
+    setTab(canManageTeam ? initialTab : 'hidden');
     setError(null);
+    if (!canManageTeam) return;
     setLoadingAdmins(true);
     fetchAdminsList()
       .then((list) => setAdmins(list))
       .catch((err) => setError(err instanceof Error ? err.message : 'Ошибка загрузки'))
       .finally(() => setLoadingAdmins(false));
-  }, [open, initialTab]);
+  }, [open, initialTab, canManageTeam]);
 
   useEffect(() => {
     if (!open) return;
@@ -70,13 +74,29 @@ export function AdminTeamSheet({
     setError(null);
     setBusyId('add-admin');
     try {
-      const next = await addAdminEntry(newValue.trim(), newLabel.trim());
+      const next = await saveAdminEntry(newValue.trim(), newRole, newLabel.trim());
       setAdmins(next);
       setNewValue('');
       setNewLabel('');
+      setNewRole('moderator');
       hapticLight();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Не удалось добавить админа');
+      setError(err instanceof Error ? err.message : 'Не удалось добавить участника');
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const handleToggleRole = async (entry: AdminEntry) => {
+    const nextRole: AdminRole = entry.role === 'moderator' ? 'admin' : 'moderator';
+    setError(null);
+    setBusyId(`role-${entry.value}`);
+    try {
+      const next = await saveAdminEntry(entry.value, nextRole, entry.label);
+      setAdmins(next);
+      hapticSelection();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Не удалось изменить роль');
     } finally {
       setBusyId(null);
     }
@@ -90,7 +110,7 @@ export function AdminTeamSheet({
       setAdmins(next);
       hapticLight();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Не удалось удалить админа');
+      setError(err instanceof Error ? err.message : 'Не удалось удалить участника');
     } finally {
       setBusyId(null);
     }
@@ -118,38 +138,40 @@ export function AdminTeamSheet({
         </button>
 
         <h2 className="sheet-title" style={{ fontSize: 23, marginBottom: 12 }}>
-          Управление календарём
+          {canManageTeam ? 'Управление календарём' : 'Скрытые события'}
         </h2>
 
-        <div className="admin-tabs">
-          <button
-            className={`admin-tab ${tab === 'hidden' ? 'active' : ''}`}
-            onClick={() => {
-              hapticSelection();
-              setTab('hidden');
-            }}
-          >
-            <Eye size={14} />
-            Скрытые ({hiddenEvents.length})
-          </button>
-          <button
-            className={`admin-tab ${tab === 'admins' ? 'active' : ''}`}
-            onClick={() => {
-              hapticSelection();
-              setTab('admins');
-            }}
-          >
-            <Shield size={14} />
-            Админы ({admins.length})
-          </button>
-        </div>
+        {canManageTeam && (
+          <div className="admin-tabs">
+            <button
+              className={`admin-tab ${tab === 'hidden' ? 'active' : ''}`}
+              onClick={() => {
+                hapticSelection();
+                setTab('hidden');
+              }}
+            >
+              <Eye size={14} />
+              Скрытые ({hiddenEvents.length})
+            </button>
+            <button
+              className={`admin-tab ${tab === 'admins' ? 'active' : ''}`}
+              onClick={() => {
+                hapticSelection();
+                setTab('admins');
+              }}
+            >
+              <Shield size={14} />
+              Команда ({admins.length})
+            </button>
+          </div>
+        )}
 
-        {error && <div className="admin-error-box">{error}</div>}
+        {error && <div className="admin-error-box" style={{ marginBottom: 10 }}>{error}</div>}
 
-        {tab === 'hidden' ? (
+        {tab === 'hidden' || !canManageTeam ? (
           hiddenEvents.length === 0 ? (
             <div className="admin-hint-box">
-              Скрытых событий пока нет. Любой пост, скрытый через админку, попадает сюда — парсер его больше не вернёт, но вы всегда можете восстановить его в 1 клик.
+              Скрытых событий пока нет. Любой пост, скрытый через панель, попадает сюда — парсер его больше не вернёт, но вы всегда можете восстановить его в 1 клик.
             </div>
           ) : (
             <div className="admin-list">
@@ -202,7 +224,7 @@ export function AdminTeamSheet({
                   />
                 </label>
                 <label className="admin-field">
-                  <span>Имя (для заметки)</span>
+                  <span>Имя (заметка)</span>
                   <input
                     type="text"
                     value={newLabel}
@@ -211,40 +233,77 @@ export function AdminTeamSheet({
                   />
                 </label>
               </div>
+
+              <div className="admin-field">
+                <span>Уровень доступа</span>
+                <div className="admin-pill-group">
+                  <button
+                    type="button"
+                    className={`admin-choice-pill ${newRole === 'moderator' ? 'active' : ''}`}
+                    onClick={() => {
+                      hapticSelection();
+                      setNewRole('moderator');
+                    }}
+                  >
+                    Модератор · только события
+                  </button>
+                  <button
+                    type="button"
+                    className={`admin-choice-pill ${newRole === 'admin' ? 'active' : ''}`}
+                    onClick={() => {
+                      hapticSelection();
+                      setNewRole('admin');
+                    }}
+                  >
+                    Админ · полный доступ
+                  </button>
+                </div>
+              </div>
+
               <button type="submit" className="btn-primary" disabled={busyId === 'add-admin'}>
                 {busyId === 'add-admin' ? <Loader2 size={15} className="spin" /> : <UserPlus size={15} />}
-                Добавить администратора
+                Добавить в команду
               </button>
             </form>
 
             {loadingAdmins ? (
-              <div className="admin-hint-box">Загружаем список админов…</div>
+              <div className="admin-hint-box">Загружаем список команды…</div>
             ) : admins.length === 0 ? (
               <div className="admin-hint-box">
-                Команда администраторов пока пуста — добавьте `@username` или Telegram ID участников, которым нужен доступ к редактированию расписания.
+                Команда пока пуста — добавьте `@username` или Telegram ID админов и модераторов SensCafe.
               </div>
             ) : (
               <div className="admin-list">
-                {admins.map((a) => (
-                  <div key={a.value} className="admin-list-item">
-                    <div className="admin-list-main">
-                      <div className="admin-list-title">{a.value}</div>
-                      {a.label && <div className="admin-list-sub">{a.label}</div>}
+                {admins.map((a) => {
+                  const role = a.role === 'moderator' ? 'moderator' : 'admin';
+                  return (
+                    <div key={a.value} className="admin-list-item">
+                      <div className="admin-list-main">
+                        <div className="admin-list-title">{a.value}</div>
+                        {a.label && <div className="admin-list-sub">{a.label}</div>}
+                      </div>
+                      <div className="admin-list-actions">
+                        <button
+                          type="button"
+                          className={`role-switch-pill ${role}`}
+                          disabled={busyId === `role-${a.value}`}
+                          onClick={() => handleToggleRole(a)}
+                          title="Нажмите, чтобы переключить роль"
+                        >
+                          {role === 'admin' ? 'Админ' : 'Модератор'}
+                        </button>
+                        <button
+                          className="admin-icon-btn danger"
+                          disabled={busyId === a.value}
+                          onClick={() => handleRemoveAdmin(a.value)}
+                          aria-label="Удалить участника"
+                        >
+                          <Trash2 size={14} />
+                        </button>
+                      </div>
                     </div>
-                    {a.fromEnv ? (
-                      <span className="sheet-tag">Владелец</span>
-                    ) : (
-                      <button
-                        className="admin-icon-btn danger"
-                        disabled={busyId === a.value}
-                        onClick={() => handleRemoveAdmin(a.value)}
-                        aria-label="Удалить админа"
-                      >
-                        <Trash2 size={14} />
-                      </button>
-                    )}
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             )}
           </div>

@@ -10,6 +10,7 @@ export function parseEnvAdminEntries() {
     .filter(Boolean)
     .map((val) => ({
       value: val.startsWith('@') ? val.toLowerCase() : val,
+      role: 'admin',
       fromEnv: true,
     }));
 }
@@ -70,6 +71,41 @@ export function verifyTelegramInitData(initDataRaw) {
   }
 }
 
+/**
+ * Extracts anonymized visitor key from verified Telegram initData (preferred)
+ * or fallback anonymous browser ID header. Never stores raw personal data.
+ */
+export function resolveAnonymousVisitorHash(req, fallbackClientId = '') {
+  const initData =
+    req.headers?.['x-telegram-init-data'] ||
+    req.headers?.['X-Telegram-Init-Data'] ||
+    '';
+
+  let rawIdentity = '';
+  if (initData) {
+    const verified = verifyTelegramInitData(Array.isArray(initData) ? initData[0] : initData);
+    if (verified?.id) {
+      rawIdentity = `tg:${verified.id}`;
+    }
+  }
+
+  if (!rawIdentity && fallbackClientId) {
+    rawIdentity = `web:${String(fallbackClientId).slice(0, 64)}`;
+  }
+
+  if (!rawIdentity) {
+    const ip =
+      String(req.headers?.['x-forwarded-for'] || '').split(',')[0].trim() ||
+      req.socket?.remoteAddress ||
+      'anon';
+    const ua = String(req.headers?.['user-agent'] || '').slice(0, 80);
+    rawIdentity = `ip:${ip}:${ua}`;
+  }
+
+  const salt = process.env.SYNC_SECRET || 'senscafe-analytics-salt';
+  return crypto.createHmac('sha256', salt).update(rawIdentity).digest('hex').slice(0, 24);
+}
+
 function matchesAdminValue(user, entryValue) {
   const clean = String(entryValue || '').trim().toLowerCase();
   if (!clean) return false;
@@ -80,8 +116,11 @@ function matchesAdminValue(user, entryValue) {
 }
 
 /**
- * Resolves whether the incoming request belongs to an authorized admin.
- * Supports local dev preview ONLY when running outside Vercel with DEV_LOCAL_ADMIN=1.
+ * Resolves staff role for the incoming request:
+ *  - role: 'admin' | 'moderator' | null
+ *  - isStaff (can manage events & sync): role === 'admin' || role === 'moderator'
+ *  - isFullAdmin (stats, rules, team management): role === 'admin'
+ * Legacy entries in store.admins without `role` default to 'admin'.
  */
 export function resolveAdminContext(req, dynamicAdmins = []) {
   const isLocalDevBypass = !process.env.VERCEL && process.env.DEV_LOCAL_ADMIN === '1';
@@ -93,33 +132,53 @@ export function resolveAdminContext(req, dynamicAdmins = []) {
   if (initData) {
     const user = verifyTelegramInitData(Array.isArray(initData) ? initData[0] : initData);
     if (!user) {
-      return { isAdmin: false, adminUser: null };
+      return { isAdmin: false, isStaff: false, isFullAdmin: false, role: null, adminUser: null };
     }
     const envAdmins = parseEnvAdminEntries();
     const isOwner = envAdmins.some((e) => matchesAdminValue(user, e.value));
-    const isDynamic = dynamicAdmins.some((e) => matchesAdminValue(user, e.value));
-    if (isOwner || isDynamic) {
+    if (isOwner) {
       return {
         isAdmin: true,
-        adminUser: { ...user, isOwner },
+        isStaff: true,
+        isFullAdmin: true,
+        role: 'admin',
+        adminUser: { ...user, role: 'admin', isOwner: true },
       };
     }
-    return { isAdmin: false, adminUser: null };
+
+    const matched = dynamicAdmins.find((e) => matchesAdminValue(user, e.value));
+    if (matched) {
+      const role = matched.role === 'moderator' ? 'moderator' : 'admin';
+      return {
+        isAdmin: true, // backwards-compatible flag meaning "has staff toolbar access"
+        isStaff: true,
+        isFullAdmin: role === 'admin',
+        role,
+        adminUser: { ...user, role, isOwner: false },
+      };
+    }
+
+    return { isAdmin: false, isStaff: false, isFullAdmin: false, role: null, adminUser: null };
   }
 
   if (isLocalDevBypass) {
+    const devRole = process.env.DEV_LOCAL_ROLE === 'moderator' ? 'moderator' : 'admin';
     return {
       isAdmin: true,
+      isStaff: true,
+      isFullAdmin: devRole === 'admin',
+      role: devRole,
       adminUser: {
         id: 0,
         username: 'local_admin',
-        firstName: 'Локальный админ',
-        isOwner: true,
+        firstName: devRole === 'admin' ? 'Локальный админ' : 'Локальный модератор',
+        role: devRole,
+        isOwner: devRole === 'admin',
       },
     };
   }
 
-  return { isAdmin: false, adminUser: null };
+  return { isAdmin: false, isStaff: false, isFullAdmin: false, role: null, adminUser: null };
 }
 
 export function isValidSyncSecret(req) {

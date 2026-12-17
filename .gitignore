@@ -5,6 +5,7 @@ dist
 *.log
 *.tsbuildinfo
 .local-store.json
+.local-analytics.json
 .env
 .env.local
 

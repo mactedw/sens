@@ -1,4 +1,12 @@
-import type { AdminEntry, CalendarEvent, EventsPayload, RulesConfig } from '../types';
+import type {
+  AdminEntry,
+  AdminRole,
+  AnalyticsSummary,
+  CalendarEvent,
+  EventCategory,
+  EventsPayload,
+  RulesConfig,
+} from '../types';
 import { getTelegramWebApp } from './telegram';
 
 function getAuthHeaders(): Record<string, string> {
@@ -12,10 +20,55 @@ function getAuthHeaders(): Record<string, string> {
   return headers;
 }
 
+function getOrCreateClientId(): string {
+  try {
+    const key = 'sens_anon_cid';
+    let cid = localStorage.getItem(key);
+    if (!cid) {
+      cid = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+      localStorage.setItem(key, cid);
+    }
+    return cid;
+  } catch {
+    return '';
+  }
+}
+
+export type TrackType =
+  | 'app_open'
+  | 'event_open'
+  | 'event_book'
+  | 'event_post'
+  | 'rules_open'
+  | 'past_week'
+  | 'filter_click';
+
 /**
- * Loads schedule from /api/events (Vercel + Upstash Redis),
- * falling back gracefully to static ./events.json if hosted on GitHub Pages.
+ * Fire-and-forget anonymized analytics event (never blocks UI or throws).
  */
+export function trackEvent(
+  type: TrackType,
+  extra?: { eventId?: string; category?: EventCategory }
+): void {
+  try {
+    void fetch('/api/track', {
+      method: 'POST',
+      headers: getAuthHeaders(),
+      keepalive: true,
+      body: JSON.stringify({
+        type,
+        eventId: extra?.eventId,
+        category: extra?.category,
+        clientId: getOrCreateClientId(),
+      }),
+    }).catch(() => {
+      // ignore network/static errors
+    });
+  } catch {
+    // noop
+  }
+}
+
 export async function fetchSchedule(): Promise<EventsPayload> {
   try {
     const res = await fetch('/api/events', {
@@ -35,7 +88,7 @@ export async function fetchSchedule(): Promise<EventsPayload> {
     throw new Error(`HTTP ${fallback.status}`);
   }
   const data = (await fallback.json()) as EventsPayload;
-  return { ...data, isAdmin: false, storageMode: 'static' };
+  return { ...data, isAdmin: false, role: null, storageMode: 'static' };
 }
 
 export async function saveAdminEvent(event: Partial<CalendarEvent>): Promise<{
@@ -56,10 +109,13 @@ export async function saveAdminEvent(event: Partial<CalendarEvent>): Promise<{
 }
 
 export async function hideAdminEvent(id: string, hard = false): Promise<void> {
-  const res = await fetch(`/api/admin/event?id=${encodeURIComponent(id)}${hard ? '&hard=1' : ''}`, {
-    method: 'DELETE',
-    headers: getAuthHeaders(),
-  });
+  const res = await fetch(
+    `/api/admin/event?id=${encodeURIComponent(id)}${hard ? '&hard=1' : ''}`,
+    {
+      method: 'DELETE',
+      headers: getAuthHeaders(),
+    }
+  );
   const data = await res.json();
   if (!res.ok) {
     throw new Error(data?.error || `Ошибка скрытия (HTTP ${res.status})`);
@@ -91,20 +147,24 @@ export async function fetchAdminsList(): Promise<AdminEntry[]> {
   });
   const data = await res.json();
   if (!res.ok) {
-    throw new Error(data?.error || `Ошибка загрузки админов (HTTP ${res.status})`);
+    throw new Error(data?.error || `Ошибка загрузки команды (HTTP ${res.status})`);
   }
   return data.admins || [];
 }
 
-export async function addAdminEntry(value: string, label?: string): Promise<AdminEntry[]> {
+export async function saveAdminEntry(
+  value: string,
+  role: AdminRole,
+  label?: string
+): Promise<AdminEntry[]> {
   const res = await fetch('/api/admin/admins', {
     method: 'POST',
     headers: getAuthHeaders(),
-    body: JSON.stringify({ value, label }),
+    body: JSON.stringify({ value, role, label }),
   });
   const data = await res.json();
   if (!res.ok) {
-    throw new Error(data?.error || `Ошибка добавления (HTTP ${res.status})`);
+    throw new Error(data?.error || `Ошибка сохранения участника (HTTP ${res.status})`);
   }
   return data.admins || [];
 }
@@ -132,4 +192,16 @@ export async function saveAdminRules(rules: RulesConfig): Promise<RulesConfig> {
     throw new Error(data?.error || `Ошибка сохранения правил (HTTP ${res.status})`);
   }
   return data.rules as RulesConfig;
+}
+
+export async function fetchAdminStats(): Promise<AnalyticsSummary> {
+  const res = await fetch('/api/admin/stats', {
+    headers: getAuthHeaders(),
+    cache: 'no-store',
+  });
+  const data = await res.json();
+  if (!res.ok) {
+    throw new Error(data?.error || `Ошибка загрузки статистики (HTTP ${res.status})`);
+  }
+  return data.stats as AnalyticsSummary;
 }

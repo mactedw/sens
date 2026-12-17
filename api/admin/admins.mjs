@@ -8,18 +8,27 @@ function normalizeAdminValue(raw) {
   return s.startsWith('@') ? s.toLowerCase() : `@${s.toLowerCase()}`;
 }
 
+function normalizeRole(raw) {
+  return raw === 'moderator' ? 'moderator' : 'admin';
+}
+
 export default async function handler(req, res) {
   try {
     const store = await readStore();
-    const { isAdmin } = resolveAdminContext(req, store.admins);
-    if (!isAdmin) {
-      return sendJson(res, 403, { error: 'Доступ только для администраторов SensCafe' });
+    const { isFullAdmin } = resolveAdminContext(req, store.admins);
+    if (!isFullAdmin) {
+      return sendJson(res, 403, { error: 'Управление командой доступно только администраторам' });
     }
 
     // Owner/env admins stay completely hidden from the visible team list for everyone
     const hiddenEnvSet = new Set(parseEnvAdminEntries().map((e) => e.value.toLowerCase()));
     const visibleTeamAdmins = () =>
-      store.admins.filter((a) => !hiddenEnvSet.has(a.value.toLowerCase()));
+      store.admins
+        .filter((a) => !hiddenEnvSet.has(a.value.toLowerCase()))
+        .map((a) => ({
+          ...a,
+          role: normalizeRole(a.role),
+        }));
 
     if (req.method === 'GET') {
       return sendJson(res, 200, {
@@ -31,24 +40,37 @@ export default async function handler(req, res) {
       const body = await readJsonBody(req);
       const value = normalizeAdminValue(body.value);
       const label = String(body.label || '').trim().slice(0, 60);
+      const role = normalizeRole(body.role);
 
       if (!value || value.length < 4) {
         return sendJson(res, 400, { error: 'Укажите Telegram ID (цифры) или @username' });
       }
 
-      const exists =
-        store.admins.some((a) => a.value.toLowerCase() === value.toLowerCase()) ||
-        hiddenEnvSet.has(value.toLowerCase());
+      if (hiddenEnvSet.has(value.toLowerCase())) {
+        return sendJson(res, 200, { ok: true, admins: visibleTeamAdmins() });
+      }
 
-      if (!exists) {
+      const existingIdx = store.admins.findIndex(
+        (a) => a.value.toLowerCase() === value.toLowerCase()
+      );
+
+      if (existingIdx !== -1) {
+        // Update existing team member's role / label
+        store.admins[existingIdx] = {
+          ...store.admins[existingIdx],
+          role,
+          label: label || store.admins[existingIdx].label,
+        };
+      } else {
         store.admins.push({
           value,
+          role,
           label: label || undefined,
           addedAt: new Date().toISOString(),
         });
-        await writeStore(store);
       }
 
+      await writeStore(store);
       return sendJson(res, 200, { ok: true, admins: visibleTeamAdmins() });
     }
 
