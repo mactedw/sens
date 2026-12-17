@@ -1,0 +1,71 @@
+name: Sync SensCafe & Deploy Mini App
+
+on:
+  schedule:
+    # Auto-sync @sensualcafe every 3 hours (UTC)
+    - cron: '15 */3 * * *'
+  push:
+    branches: ['main']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: 'pages-sync'
+  cancel-in-progress: false
+
+jobs:
+  sync-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Sync schedule from @sensualcafe
+        run: npm run sync
+
+      - name: Commit updated events.json if changed
+        run: |
+          if ! git diff --quiet public/events.json; then
+            git config user.name "senscafe-sync-bot"
+            git config user.email "actions@users.noreply.github.com"
+            git add public/events.json
+            git commit -m "chore: sync @sensualcafe schedule"
+            git push
+          else
+            echo "No schedule changes detected."
+          fi
+
+      - name: Build Mini App
+        run: npm run build
+
+      - name: Setup GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: './dist'
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: sync-and-build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
