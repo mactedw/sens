@@ -61,6 +61,26 @@ function diffDaysIso(aIso: string, bIso: string): number {
   return Math.round(ms / 86_400_000);
 }
 
+function pluralizeEventsRu(n: number): string {
+  const mod10 = n % 10;
+  const mod100 = n % 100;
+  if (mod10 === 1 && mod100 !== 11) return `${n} событие`;
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return `${n} события`;
+  return `${n} событий`;
+}
+
+function buildEventCapsuleBackground(ev: CalendarEvent, themes: ThemeConfig[]): string {
+  const tids = getEventThemeIds(ev, themes);
+  const colors = tids.map((tid) => resolveThemeMeta(tid, themes).color);
+  if (colors.length <= 1) {
+    return colors[0] || '#e5b36b';
+  }
+  if (colors.length === 2) {
+    return `linear-gradient(112deg, ${colors[0]} 0%, ${colors[0]} 47%, ${colors[1]} 53%, ${colors[1]} 100%)`;
+  }
+  return `linear-gradient(112deg, ${colors[0]} 0%, ${colors[0]} 31%, ${colors[1]} 35%, ${colors[1]} 65%, ${colors[2]} 69%, ${colors[2]} 100%)`;
+}
+
 export function App() {
   const [payload, setPayload] = useState<EventsPayload | null>(null);
   const [loading, setLoading] = useState(true);
@@ -615,9 +635,14 @@ export function App() {
             const dayEvents = eventsByDayInWindow.get(day.iso) ?? [];
             const isSelected = !isGlobalThemeMode && selectedDay === day.iso;
             const isToday = day.iso === todayIso;
-            const uniqueThemes = [
-              ...new Set(dayEvents.flatMap((e) => getEventThemeIds(e, themes))),
-            ].slice(0, 3);
+            const shownCapsules = dayEvents.slice(0, 3);
+            const extraCount = dayEvents.length - shownCapsules.length;
+            const countClass =
+              dayEvents.length === 1
+                ? 'count-1'
+                : dayEvents.length === 2
+                  ? 'count-2'
+                  : 'count-3plus';
 
             return (
               <button
@@ -632,17 +657,23 @@ export function App() {
                   .join(' ')}
                 onClick={() => handleSelectDay(day.iso)}
                 aria-pressed={isSelected}
+                title={
+                  dayEvents.length > 0
+                    ? `${formatHumanDate(day.iso, true)} — ${pluralizeEventsRu(dayEvents.length)}`
+                    : formatHumanDate(day.iso, true)
+                }
               >
                 <span className="day-weekday">{isToday ? 'Сег' : day.weekdayShort}</span>
                 <span className="day-num">{day.dayNum}</span>
-                <span className="day-dots">
-                  {uniqueThemes.map((tid) => (
+                <span className={`day-capsules ${countClass}`} aria-hidden="true">
+                  {shownCapsules.map((ev) => (
                     <span
-                      key={tid}
-                      className="day-dot"
-                      style={{ background: resolveThemeMeta(tid, themes).color }}
+                      key={ev.id}
+                      className="day-capsule"
+                      style={{ background: buildEventCapsuleBackground(ev, themes) }}
                     />
                   ))}
+                  {extraCount > 0 && <span className="day-capsule-more">+{extraCount}</span>}
                 </span>
               </button>
             );
@@ -695,7 +726,7 @@ export function App() {
               ? `Архив · ${activeThemeMeta.label} (${visibleEvents.length})`
               : `Все будущие · ${activeThemeMeta.label} (${visibleEvents.length})`
             : selectedDay
-              ? formatHumanDate(selectedDay, true)
+              ? `${formatHumanDate(selectedDay, true)} · ${pluralizeEventsRu(visibleEvents.length)}`
               : isCurrentWindow
                 ? `Ближайшие 7 дней (${visibleEvents.length})`
                 : `События (${visibleEvents.length})`}
@@ -797,8 +828,15 @@ export function App() {
                 <div key={group.date} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                   {!selectedDay && (
                     <div className={`day-group-label ${isTodayGroup ? 'is-today' : ''}`}>
-                      <span>{formatHumanDate(group.date, true)}</span>
-                      {isTodayGroup && <span>· Сегодня</span>}
+                      <span>
+                        {formatHumanDate(group.date, true)}
+                        {isTodayGroup ? ' · Сегодня' : ''}
+                      </span>
+                      {group.items.length > 1 && (
+                        <span className="day-group-count">
+                          {pluralizeEventsRu(group.items.length)}
+                        </span>
+                      )}
                     </div>
                   )}
 

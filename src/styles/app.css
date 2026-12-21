@@ -386,13 +386,15 @@ button {
 }
 
 .day-cell.active {
-  background: linear-gradient(155deg, rgba(217, 70, 104, 0.92), rgba(154, 34, 65, 0.94));
-  border-color: rgba(255, 190, 205, 0.35);
-  box-shadow: 0 6px 18px var(--accent-glow);
+  background: linear-gradient(165deg, #2d121e 0%, #170b11 100%);
+  border-color: var(--accent-bright);
+  box-shadow:
+    0 5px 16px rgba(217, 70, 104, 0.28),
+    inset 0 1px 0 rgba(255, 210, 222, 0.14);
 }
 
 .day-cell.empty-day {
-  opacity: 0.45;
+  opacity: 0.42;
 }
 
 .day-weekday {
@@ -405,31 +407,62 @@ button {
 }
 
 .day-cell.active .day-weekday {
-  color: rgba(255, 240, 244, 0.85);
+  color: #f9b8c7;
 }
 
 .day-num {
   font-size: 15px;
   font-weight: 700;
   line-height: 1;
-  margin-bottom: 6px;
+  margin-bottom: 7px;
 }
 
-.day-dots {
+.day-cell.active .day-num {
+  color: #fff;
+}
+
+/* 1 capsule = strictly 1 event; dual/triple-tone split when event has multiple themes */
+.day-capsules {
   display: flex;
-  gap: 3px;
-  height: 5px;
   align-items: center;
+  justify-content: center;
+  height: 6px;
+  gap: 3px;
 }
 
-.day-dot {
-  width: 5px;
+.day-capsule {
   height: 5px;
-  border-radius: 50%;
+  border-radius: 999px;
+  box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.45);
+  transition: transform 0.15s ease;
 }
 
-.day-cell.active .day-dot {
-  background: #fff !important;
+.day-capsules.count-1 .day-capsule {
+  width: 16px;
+}
+
+.day-capsules.count-2 {
+  gap: 3.5px;
+}
+
+.day-capsules.count-2 .day-capsule {
+  width: 10px;
+}
+
+.day-capsules.count-3plus {
+  gap: 2.5px;
+}
+
+.day-capsules.count-3plus .day-capsule {
+  width: 6.5px;
+}
+
+.day-capsule-more {
+  font-size: 8.5px;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--gold);
+  margin-left: 1px;
 }
 
 /* Filter Chips */
@@ -531,7 +564,16 @@ button {
   margin: 8px 0 2px;
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 8px;
+}
+
+.day-group-count {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--text-dim);
 }
 
 .day-group-label.is-today {
