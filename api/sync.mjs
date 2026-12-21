@@ -31,13 +31,20 @@ export default async function handler(req, res) {
       themes: store.themes,
     });
 
-    const saved = await writeStore({
-      ...store,
-      updatedAt: merged.updatedAt,
-      todayIso: merged.todayIso,
-      currentWeekStart: merged.currentWeekStart,
-      events: merged.events,
-    });
+    const cleanedEvents = merged.events.filter(
+      (e) => e.editedByAdmin || !/^ежедневный пророк$/i.test(e.title || '')
+    );
+
+    const saved = await writeStore(
+      {
+        ...store,
+        updatedAt: merged.updatedAt,
+        todayIso: merged.todayIso,
+        currentWeekStart: merged.currentWeekStart,
+        events: cleanedEvents,
+      },
+      { forceReclassify: true }
+    );
 
     return sendJson(res, 200, {
       ok: true,

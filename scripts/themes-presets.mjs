@@ -279,7 +279,8 @@ export function classifyEventThemes(
 ) {
   const validThemes = Array.isArray(themesList) && themesList.length > 0 ? themesList : DEFAULT_THEMES;
   const titleNorm = String(title).toLowerCase().replace(/ё/g, 'е');
-  const bodyNorm = `${text} ${(tags || []).join(' ')} ${sourceChannel || ''}`
+  const isBastionSource = /bastion|бастион|бастиóн/i.test(sourceChannel || '');
+  const bodyNorm = `${text} ${(tags || []).join(' ')} ${isBastionSource ? 'bastion' : ''}`
     .toLowerCase()
     .replace(/ё/g, 'е');
 
@@ -295,7 +296,7 @@ export function classifyEventThemes(
       if (titleNorm.includes(kw)) {
         score += 4;
       } else if (bodyNorm.includes(kw)) {
-        score += 1.5;
+        score += 1.4;
       }
     }
 
@@ -320,10 +321,10 @@ export function classifyEventThemes(
     return [fallback];
   }
 
-  // Always include top match; include up to 2 secondary themes if they match (score >= 1.5)
+  // Always include top match; include up to 2 secondary themes only on title match or 2+ body keyword matches (>= 2.6)
   const chosen = [scores[0].id];
   for (let i = 1; i < scores.length && chosen.length < 3; i++) {
-    if (scores[i].score >= 1.5) {
+    if (scores[i].score >= 2.6) {
       chosen.push(scores[i].id);
     }
   }
