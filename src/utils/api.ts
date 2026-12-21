@@ -6,6 +6,7 @@ import type {
   EventCategory,
   EventsPayload,
   RulesConfig,
+  ThemeConfig,
 } from '../types';
 import { getTelegramWebApp } from './telegram';
 
@@ -248,4 +249,24 @@ export async function fetchAdminStats(): Promise<AnalyticsSummary> {
     throw new Error(data?.error || `Ошибка загрузки статистики (HTTP ${res.status})`);
   }
   return data.stats as AnalyticsSummary;
+}
+
+export async function saveAdminThemes(
+  themes: ThemeConfig[],
+  options?: { reclassify?: boolean; resetDefaults?: boolean }
+): Promise<ThemeConfig[]> {
+  const res = await fetch('/api/admin/themes', {
+    method: 'POST',
+    headers: getAuthHeaders(),
+    body: JSON.stringify({
+      themes,
+      reclassify: Boolean(options?.reclassify),
+      resetDefaults: Boolean(options?.resetDefaults),
+    }),
+  });
+  const data = await res.json();
+  if (!res.ok) {
+    throw new Error(data?.error || `Ошибка сохранения тематик (HTTP ${res.status})`);
+  }
+  return data.themes as ThemeConfig[];
 }

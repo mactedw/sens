@@ -28,11 +28,13 @@ export default async function handler(req, res) {
       messages,
       existingEvents: store.events,
       tombstones: store.tombstones,
+      themes: store.themes,
     });
 
     const saved = await writeStore({
       ...store,
       updatedAt: merged.updatedAt,
+      todayIso: merged.todayIso,
       currentWeekStart: merged.currentWeekStart,
       events: merged.events,
     });

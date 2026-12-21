@@ -6,6 +6,7 @@ import {
   getMondayOfWeek,
   getMoscowTodayIso,
 } from '../../scripts/sync-channel.mjs';
+import { DEFAULT_THEMES } from '../../scripts/themes-presets.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = path.resolve(__dirname, '..', '..');
@@ -85,12 +86,16 @@ async function loadSeedStore() {
   try {
     const raw = await fs.readFile(SEED_PATH, 'utf8');
     const seed = JSON.parse(raw);
+    const themes =
+      Array.isArray(seed.themes) && seed.themes.length > 0 ? seed.themes : DEFAULT_THEMES;
     return {
       channel: seed.channel || 'sensualcafe',
       channelTitle: seed.channelTitle || 'SensCafe 18+',
       updatedAt: seed.updatedAt || new Date().toISOString(),
+      todayIso,
       currentWeekStart,
-      events: enforceCoverRules(seed.events || [], currentWeekStart),
+      themes,
+      events: enforceCoverRules(seed.events || [], todayIso, themes),
       rules: DEFAULT_RULES,
       tombstones: [],
       admins: [],
@@ -100,7 +105,9 @@ async function loadSeedStore() {
       channel: 'sensualcafe',
       channelTitle: 'SensCafe 18+',
       updatedAt: new Date().toISOString(),
+      todayIso,
       currentWeekStart,
+      themes: DEFAULT_THEMES,
       events: [],
       rules: DEFAULT_RULES,
       tombstones: [],
@@ -136,9 +143,12 @@ export async function readStore() {
     store = await loadSeedStore();
   }
 
-  // Always normalize covers for the live MSK current week
+  // Always normalize covers relative to live MSK todayIso (past days are text-only) & sync themes
+  store.todayIso = todayIso;
   store.currentWeekStart = currentWeekStart;
-  store.events = enforceCoverRules(store.events || [], currentWeekStart);
+  store.themes =
+    Array.isArray(store.themes) && store.themes.length > 0 ? store.themes : DEFAULT_THEMES;
+  store.events = enforceCoverRules(store.events || [], todayIso, store.themes);
   store.rules = store.rules && Array.isArray(store.rules.items) ? store.rules : DEFAULT_RULES;
   store.tombstones = Array.isArray(store.tombstones) ? store.tombstones : [];
   store.admins = Array.isArray(store.admins) ? store.admins : [];
@@ -146,20 +156,26 @@ export async function readStore() {
   return store;
 }
 
-export async function writeStore(store) {
+export async function writeStore(store, { forceReclassify = false } = {}) {
   const todayIso = getMoscowTodayIso();
   const currentWeekStart = getMondayOfWeek(todayIso);
   const mode = getStorageMode();
+  const themes =
+    Array.isArray(store.themes) && store.themes.length > 0 ? store.themes : DEFAULT_THEMES;
 
   const normalized = {
     channel: store.channel || 'sensualcafe',
     channelTitle: store.channelTitle || 'SensCafe 18+',
     updatedAt: store.updatedAt || new Date().toISOString(),
+    todayIso,
     currentWeekStart,
-    events: enforceCoverRules(store.events || [], currentWeekStart).sort((a, b) => {
-      if (a.date !== b.date) return a.date.localeCompare(b.date);
-      return (a.timeStart || '99:99').localeCompare(b.timeStart || '99:99');
-    }),
+    themes,
+    events: enforceCoverRules(store.events || [], todayIso, themes, forceReclassify).sort(
+      (a, b) => {
+        if (a.date !== b.date) return a.date.localeCompare(b.date);
+        return (a.timeStart || '99:99').localeCompare(b.timeStart || '99:99');
+      }
+    ),
     rules: store.rules && Array.isArray(store.rules.items) ? store.rules : DEFAULT_RULES,
     tombstones: Array.isArray(store.tombstones) ? store.tombstones.slice(-400) : [],
     admins: Array.isArray(store.admins) ? store.admins : [],

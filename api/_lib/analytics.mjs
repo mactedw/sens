@@ -1,7 +1,8 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { getMondayOfWeek, getMoscowTodayIso } from '../../scripts/sync-channel.mjs';
+import { getMoscowTodayIso } from '../../scripts/sync-channel.mjs';
+import { DEFAULT_THEMES } from '../../scripts/themes-presets.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = path.resolve(__dirname, '..', '..');
@@ -15,7 +16,7 @@ const KEY_EV_VIEWS = 'sens:a:ev:views';
 const KEY_EV_BOOKS = 'sens:a:ev:books';
 const KEY_EV_POSTS = 'sens:a:ev:posts';
 
-const VALID_FILTERS = new Set(['party', 'timecafe', 'practice', 'dating']);
+const SAFE_ID_RE = /^[a-z0-9_-]{2,32}$/i;
 
 function getUpstashConfig() {
   const url = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL || '';
@@ -104,7 +105,7 @@ async function writeLocalAnalytics(data) {
 export async function recordAnalyticsEvent({ type, eventId, category, visitorHash }) {
   const todayIso = getMoscowTodayIso();
   const safeEventId = eventId ? String(eventId).slice(0, 80) : '';
-  const safeCat = VALID_FILTERS.has(category) ? category : '';
+  const safeCat = category && SAFE_ID_RE.test(String(category)) ? String(category) : '';
   const cfg = getUpstashConfig();
 
   if (cfg) {
@@ -189,9 +190,10 @@ export async function recordAnalyticsEvent({ type, eventId, category, visitorHas
   await writeLocalAnalytics(local);
 }
 
-export async function readAnalyticsSummary(events = []) {
+export async function readAnalyticsSummary(events = [], themes = DEFAULT_THEMES) {
   const days7 = getLastNDaysIso(7);
   const todayIso = days7[0];
+  const activeThemes = Array.isArray(themes) && themes.length > 0 ? themes : DEFAULT_THEMES;
   const cfg = getUpstashConfig();
 
   let uniqueToday = 0;
@@ -249,7 +251,6 @@ export async function readAnalyticsSummary(events = []) {
   }
 
   const eventMap = new Map(events.map((e) => [e.id, e]));
-  const currentWeekStart = getMondayOfWeek(todayIso);
   const allEventIds = new Set([
     ...Object.keys(evViews),
     ...Object.keys(evBooks),
@@ -260,12 +261,10 @@ export async function readAnalyticsSummary(events = []) {
   let totalBookings = 0;
   let totalPostClicks = 0;
 
-  const catTotals = {
-    party: { views: 0, bookings: 0 },
-    timecafe: { views: 0, bookings: 0 },
-    practice: { views: 0, bookings: 0 },
-    dating: { views: 0, bookings: 0 },
-  };
+  const catTotals = {};
+  for (const t of activeThemes) {
+    catTotals[t.id] = { views: 0, bookings: 0 };
+  }
 
   const topEvents = [];
   for (const id of allEventIds) {
@@ -277,10 +276,21 @@ export async function readAnalyticsSummary(events = []) {
     totalPostClicks += postClicks;
 
     const ev = eventMap.get(id);
-    const cat = ev?.category && catTotals[ev.category] ? ev.category : 'timecafe';
-    catTotals[cat].views += views;
-    catTotals[cat].bookings += bookings;
+    const evThemes =
+      Array.isArray(ev?.themes) && ev.themes.length > 0
+        ? ev.themes
+        : ev?.category
+          ? [ev.category]
+          : [activeThemes[0]?.id || 'party'];
 
+    for (const tid of evThemes) {
+      if (catTotals[tid]) {
+        catTotals[tid].views += views;
+        catTotals[tid].bookings += bookings;
+      }
+    }
+
+    const primaryTheme = catTotals[evThemes[0]] ? evThemes[0] : activeThemes[0]?.id || 'party';
     const conversionPct = views > 0 ? Math.min(100, Math.round((bookings / views) * 100)) : 0;
     const date = ev?.date || '';
 
@@ -288,8 +298,9 @@ export async function readAnalyticsSummary(events = []) {
       eventId: id,
       title: ev?.title || id,
       date,
-      category: cat,
-      isUpcoming: Boolean(!date || date >= currentWeekStart),
+      category: primaryTheme,
+      themes: evThemes,
+      isUpcoming: Boolean(!date || date >= todayIso),
       views,
       bookings,
       postClicks,
@@ -302,13 +313,18 @@ export async function readAnalyticsSummary(events = []) {
     return b.views - a.views;
   });
 
-  const categoryStats = Object.entries(catTotals)
-    .map(([category, { views, bookings }]) => ({
-      category,
-      views,
-      bookings,
-      conversionPct: views > 0 ? Math.min(100, Math.round((bookings / views) * 100)) : 0,
-    }))
+  const categoryStats = activeThemes
+    .map((t) => {
+      const { views, bookings } = catTotals[t.id] || { views: 0, bookings: 0 };
+      return {
+        category: t.id,
+        label: t.label,
+        colorKey: t.colorKey,
+        views,
+        bookings,
+        conversionPct: views > 0 ? Math.min(100, Math.round((bookings / views) * 100)) : 0,
+      };
+    })
     .sort((a, b) => b.views - a.views);
 
   const dailyOpens = [...days7].reverse().map((date) => ({

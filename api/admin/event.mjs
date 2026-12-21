@@ -3,7 +3,6 @@ import { readJsonBody, readStore, sendJson, writeStore } from '../_lib/store.mjs
 import { resolveAdminContext } from '../_lib/telegramAuth.mjs';
 import { normalizeTextForMatch } from '../../scripts/sync-channel.mjs';
 
-const VALID_CATEGORIES = new Set(['party', 'timecafe', 'practice', 'dating']);
 const VALID_STATUSES = new Set(['active', 'coming_soon', 'sold_out', 'cancelled', 'hidden']);
 
 function extractPostId(url) {
@@ -61,7 +60,19 @@ export default async function handler(req, res) {
         return sendJson(res, 400, { error: 'Укажите название и корректную дату (YYYY-MM-DD)' });
       }
 
-      const category = VALID_CATEGORIES.has(body.category) ? body.category : 'timecafe';
+      const validThemeIds = new Set((store.themes || []).map((t) => t.id));
+      const fallbackThemeId = store.themes?.[0]?.id || 'party';
+
+      const requestedThemes = Array.isArray(body.themes)
+        ? body.themes.map((t) => String(t).trim()).filter((id) => validThemeIds.has(id))
+        : [];
+      const themes =
+        requestedThemes.length > 0
+          ? [...new Set(requestedThemes)].slice(0, 3)
+          : validThemeIds.has(body.category)
+            ? [body.category]
+            : [fallbackThemeId];
+      const category = themes[0];
       const status = VALID_STATUSES.has(body.status) ? body.status : 'active';
       const timeStart = body.timeStart ? String(body.timeStart).trim().slice(0, 5) : null;
       const timeEnd = body.timeEnd ? String(body.timeEnd).trim().slice(0, 5) : null;
@@ -106,6 +117,8 @@ export default async function handler(req, res) {
         timeStart,
         timeEnd,
         timeDisplay,
+        themes,
+        themesLocked: true,
         category,
         status,
         isFlagship: Boolean(body.isFlagship),
@@ -113,7 +126,7 @@ export default async function handler(req, res) {
         price: String(body.price || '').trim().slice(0, 140) || 'Уточняйте при записи',
         managerHandle,
         tags,
-        coverUrl: date < store.currentWeekStart ? null : coverUrl,
+        coverUrl: date < store.todayIso ? null : coverUrl,
         sourceChannel: body.sourceChannel ? String(body.sourceChannel).trim() : prev?.sourceChannel || 'SensCafe 18+',
         isRestrictedPreview: prev?.isRestrictedPreview || false,
         fromDigest: prev?.fromDigest || false,

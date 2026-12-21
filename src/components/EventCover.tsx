@@ -1,47 +1,136 @@
-import { useState } from 'react';
-import { Flame, Coffee, Sparkles, Heart } from 'lucide-react';
-import type { EventCategory } from '../types';
-import { CATEGORIES } from '../utils/categories';
+import { useEffect, useMemo, useState } from 'react';
+import {
+  BookOpen,
+  Dices,
+  Film,
+  Flame,
+  Heart,
+  Link2,
+  Moon,
+  Music,
+  Palette,
+  Sparkles,
+  Users,
+  Wine,
+} from 'lucide-react';
+import type { ThemeConfig, ThemeIconKey } from '../types';
+import { DEFAULT_THEMES, extractTelegramPostRef, resolveThemeMeta } from '../utils/categories';
 
-interface EventCoverProps {
-  coverUrl: string | null;
-  category: EventCategory;
-  alt: string;
-  iconSize?: number;
-}
-
-function CategoryGlyph({ category, size }: { category: EventCategory; size: number }) {
-  const color = (CATEGORIES[category] ?? CATEGORIES.timecafe).color;
-  switch (category) {
-    case 'party':
-      return <Flame size={size} color={color} strokeWidth={1.6} />;
-    case 'timecafe':
-      return <Coffee size={size} color={color} strokeWidth={1.6} />;
-    case 'practice':
-      return <Sparkles size={size} color={color} strokeWidth={1.6} />;
-    case 'dating':
-      return <Heart size={size} color={color} strokeWidth={1.6} />;
+export function ThemeGlyph({
+  iconKey,
+  color,
+  size = 22,
+}: {
+  iconKey: ThemeIconKey;
+  color: string;
+  size?: number;
+}) {
+  const props = { size, color, strokeWidth: 1.6 };
+  switch (iconKey) {
+    case 'flame':
+      return <Flame {...props} />;
+    case 'link':
+      return <Link2 {...props} />;
+    case 'sparkles':
+      return <Sparkles {...props} />;
+    case 'book':
+      return <BookOpen {...props} />;
+    case 'heart':
+      return <Heart {...props} />;
+    case 'dice':
+      return <Dices {...props} />;
+    case 'palette':
+      return <Palette {...props} />;
+    case 'users':
+      return <Users {...props} />;
+    case 'film':
+      return <Film {...props} />;
+    case 'music':
+      return <Music {...props} />;
+    case 'wine':
+      return <Wine {...props} />;
+    case 'moon':
+      return <Moon {...props} />;
     default:
-      return <Coffee size={size} color={color} strokeWidth={1.6} />;
+      return <Sparkles {...props} />;
   }
 }
 
-/**
- * Renders AT MOST ONE cover image with an automatic velvet-gradient fallback
- * if coverUrl is null or the Telegram CDN link has expired.
- */
-export function EventCover({ coverUrl, category, alt, iconSize = 24 }: EventCoverProps) {
-  const [failed, setFailed] = useState(false);
+interface EventCoverProps {
+  coverUrl: string | null;
+  postUrl?: string | null;
+  isRestrictedPreview?: boolean;
+  themeId: string;
+  themes?: ThemeConfig[];
+  alt: string;
+  iconSize?: number;
+  onAllFailed?: () => void;
+}
 
-  if (coverUrl && !failed) {
+/**
+ * Renders AT MOST ONE cover image.
+ * Automatically resolves expired cdn.telesco.pe links via our /api/cover?post=<channel>/<id>
+ * Edge-cached proxy, and falls back gracefully to a velvet theme gradient if the post is text-only.
+ */
+export function EventCover({
+  coverUrl,
+  postUrl,
+  isRestrictedPreview = false,
+  themeId,
+  themes = DEFAULT_THEMES,
+  alt,
+  iconSize = 24,
+  onAllFailed,
+}: EventCoverProps) {
+  const theme = resolveThemeMeta(themeId, themes);
+
+  const sources = useMemo(() => {
+    const list: string[] = [];
+    const isCustomCover =
+      Boolean(coverUrl) &&
+      (coverUrl!.startsWith('data:image/') || !/telesco\.pe\//i.test(coverUrl!));
+
+    if (isCustomCover && coverUrl) {
+      list.push(coverUrl);
+    }
+
+    const postRef = !isRestrictedPreview ? extractTelegramPostRef(postUrl) : null;
+    if (postRef) {
+      list.push(`/api/cover?post=${encodeURIComponent(postRef)}`);
+    }
+
+    if (coverUrl && !list.includes(coverUrl)) {
+      list.push(coverUrl);
+    }
+
+    return list;
+  }, [coverUrl, postUrl, isRestrictedPreview]);
+
+  const sourcesKey = sources.join('|');
+  const [attemptIdx, setAttemptIdx] = useState(0);
+
+  useEffect(() => {
+    setAttemptIdx(0);
+  }, [sourcesKey]);
+
+  const activeSrc = sources[attemptIdx] ?? null;
+
+  useEffect(() => {
+    if (!activeSrc && onAllFailed) {
+      onAllFailed();
+    }
+  }, [activeSrc, onAllFailed]);
+
+  if (activeSrc) {
+    const isExternalCdn = activeSrc.startsWith('http');
     return (
       <img
-        src={coverUrl}
+        src={activeSrc}
         alt={alt}
         loading="lazy"
         decoding="async"
-        referrerPolicy="no-referrer"
-        onError={() => setFailed(true)}
+        referrerPolicy={isExternalCdn ? 'no-referrer' : undefined}
+        onError={() => setAttemptIdx((prev) => prev + 1)}
       />
     );
   }
@@ -49,10 +138,10 @@ export function EventCover({ coverUrl, category, alt, iconSize = 24 }: EventCove
   return (
     <div
       className="cover-fallback"
-      style={{ background: (CATEGORIES[category] ?? CATEGORIES.timecafe).gradient }}
+      style={{ background: theme.gradient }}
       aria-hidden="true"
     >
-      <CategoryGlyph category={category} size={iconSize} />
+      <ThemeGlyph iconKey={theme.iconKey} color={theme.color} size={iconSize} />
     </div>
   );
 }

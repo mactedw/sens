@@ -1,15 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
-import { EyeOff, ImagePlus, Loader2, Save, Sparkles, Trash2, X } from 'lucide-react';
-import type { CalendarEvent, EventCategory, EventStatus } from '../types';
-import { CATEGORY_LIST } from '../utils/categories';
+import { EyeOff, ImagePlus, Loader2, Save, Sparkles, Star, Trash2, X } from 'lucide-react';
+import type { CalendarEvent, EventStatus, ThemeConfig } from '../types';
+import { DEFAULT_THEMES, getEventThemeIds, resolveThemeMeta } from '../utils/categories';
 import { compressCoverImage } from '../utils/imageCompress';
 import { getTelegramWebApp, hapticLight, hapticSelection } from '../utils/telegram';
 
 interface AdminEventSheetProps {
   open: boolean;
   initialEvent: CalendarEvent | null;
+  themes?: ThemeConfig[];
   defaultDate: string;
-  currentWeekStart: string;
+  todayIso: string;
   onClose: () => void;
   onSave: (payload: Partial<CalendarEvent>) => Promise<void>;
   onHide: (id: string) => Promise<void>;
@@ -28,17 +29,21 @@ const QUICK_TAGS = ['Дресс-код', 'Вайб-чек', 'Баланс М/Ж'
 export function AdminEventSheet({
   open,
   initialEvent,
+  themes = DEFAULT_THEMES,
   defaultDate,
-  currentWeekStart,
+  todayIso,
   onClose,
   onSave,
   onHide,
 }: AdminEventSheetProps) {
+  const activeThemes = themes.length > 0 ? themes : DEFAULT_THEMES;
+  const fallbackThemeId = activeThemes[0]?.id || 'party';
+
   const [title, setTitle] = useState('');
   const [date, setDate] = useState(defaultDate);
   const [timeStart, setTimeStart] = useState('19:00');
   const [timeEnd, setTimeEnd] = useState('22:30');
-  const [category, setCategory] = useState<EventCategory>('timecafe');
+  const [selectedThemes, setSelectedThemes] = useState<string[]>([fallbackThemeId]);
   const [status, setStatus] = useState<EventStatus>('coming_soon');
   const [isFlagship, setIsFlagship] = useState(false);
   const [price, setPrice] = useState('Тайм-кафе + донейшен');
@@ -61,7 +66,7 @@ export function AdminEventSheet({
       setDate(initialEvent.date);
       setTimeStart(initialEvent.timeStart || '');
       setTimeEnd(initialEvent.timeEnd || '');
-      setCategory(initialEvent.category);
+      setSelectedThemes(getEventThemeIds(initialEvent, activeThemes));
       setStatus(initialEvent.status || 'active');
       setIsFlagship(Boolean(initialEvent.isFlagship));
       setPrice(initialEvent.price);
@@ -75,7 +80,7 @@ export function AdminEventSheet({
       setDate(defaultDate);
       setTimeStart('19:00');
       setTimeEnd('22:30');
-      setCategory('timecafe');
+      setSelectedThemes([activeThemes.find((t) => t.id === 'games')?.id || fallbackThemeId]);
       setStatus('coming_soon');
       setIsFlagship(false);
       setPrice('Тайм-кафе + донейшен');
@@ -85,7 +90,7 @@ export function AdminEventSheet({
       setPostUrl('');
       setCoverUrl(null);
     }
-  }, [open, initialEvent, defaultDate]);
+  }, [open, initialEvent, defaultDate, activeThemes, fallbackThemeId]);
 
   useEffect(() => {
     if (!open) return;
@@ -110,7 +115,22 @@ export function AdminEventSheet({
 
   if (!open) return null;
 
-  const isPastDate = date < currentWeekStart;
+  const isPastDate = date < todayIso;
+
+  const handleToggleTheme = (themeId: string) => {
+    hapticSelection();
+    setSelectedThemes((prev) => {
+      if (prev.includes(themeId)) {
+        if (prev.length === 1) return prev; // keep at least 1 theme
+        return prev.filter((id) => id !== themeId);
+      }
+      if (prev.length >= 3) {
+        // Replace the 3rd theme
+        return [...prev.slice(0, 2), themeId];
+      }
+      return [...prev, themeId];
+    });
+  };
 
   const handleToggleQuickTag = (tag: string) => {
     hapticSelection();
@@ -154,6 +174,7 @@ export function AdminEventSheet({
     }
     setError(null);
     setSaving(true);
+    const finalThemes = selectedThemes.length > 0 ? selectedThemes.slice(0, 3) : [fallbackThemeId];
     try {
       await onSave({
         id: initialEvent?.id,
@@ -161,7 +182,8 @@ export function AdminEventSheet({
         date,
         timeStart: timeStart.trim() || null,
         timeEnd: timeEnd.trim() || null,
-        category,
+        themes: finalThemes,
+        category: finalThemes[0],
         status,
         isFlagship,
         price: price.trim() || 'Уточняйте при записи',
@@ -260,22 +282,26 @@ export function AdminEventSheet({
           </div>
 
           <div className="admin-field">
-            <span>Формат</span>
+            <span>Тематики (от 1 до 3, первая ★ — основная)</span>
             <div className="admin-pill-group">
-              {CATEGORY_LIST.map((cat) => (
-                <button
-                  key={cat.id}
-                  type="button"
-                  className={`admin-choice-pill ${category === cat.id ? 'active' : ''}`}
-                  onClick={() => {
-                    hapticSelection();
-                    setCategory(cat.id);
-                  }}
-                >
-                  <span className="chip-dot" style={{ background: cat.color }} />
-                  {cat.shortLabel}
-                </button>
-              ))}
+              {activeThemes.map((t) => {
+                const meta = resolveThemeMeta(t.id, activeThemes);
+                const idx = selectedThemes.indexOf(t.id);
+                const isSelected = idx !== -1;
+                const isPrimary = idx === 0;
+                return (
+                  <button
+                    key={t.id}
+                    type="button"
+                    className={`admin-choice-pill ${isSelected ? 'active' : ''}`}
+                    onClick={() => handleToggleTheme(t.id)}
+                  >
+                    <span className="chip-dot" style={{ background: meta.color }} />
+                    {meta.shortLabel}
+                    {isPrimary && <Star size={11} fill="#e5be84" color="#e5be84" />}
+                  </button>
+                );
+              })}
             </div>
           </div>
 
@@ -376,12 +402,12 @@ export function AdminEventSheet({
             />
           </label>
 
-          {/* Single cover image upload (automatically disabled for past weeks) */}
+          {/* Single cover image upload (automatically disabled for past dates) */}
           <div className="admin-field">
-            <span>Обложка (строго 1 фото)</span>
+            <span>Обложка (строго 1 фото; из поста Telegram тянется автоматически)</span>
             {isPastDate ? (
               <div className="admin-hint-box">
-                Для прошлых недель обложки отключены — хранится только текстовый архив.
+                Для прошедших дней обложки отключены — хранится только текстовый архив.
               </div>
             ) : (
               <div className="admin-cover-row">

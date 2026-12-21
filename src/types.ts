@@ -1,6 +1,41 @@
-export type EventCategory = 'party' | 'timecafe' | 'practice' | 'dating';
+export type EventCategory = string;
 
 export type EventStatus = 'active' | 'coming_soon' | 'sold_out' | 'cancelled' | 'hidden';
+
+export type ThemeColorKey =
+  | 'crimson'
+  | 'ruby'
+  | 'orchid'
+  | 'amber'
+  | 'coral'
+  | 'bronze'
+  | 'terracotta'
+  | 'plum'
+  | 'emerald'
+  | 'sapphire';
+
+export type ThemeIconKey =
+  | 'flame'
+  | 'link'
+  | 'sparkles'
+  | 'book'
+  | 'heart'
+  | 'dice'
+  | 'palette'
+  | 'users'
+  | 'film'
+  | 'music'
+  | 'wine'
+  | 'moon';
+
+export interface ThemeConfig {
+  id: string;
+  label: string;
+  shortLabel: string;
+  colorKey: ThemeColorKey;
+  iconKey: ThemeIconKey;
+  keywords: string[];
+}
 
 export interface CalendarEvent {
   id: string;
@@ -11,6 +46,10 @@ export interface CalendarEvent {
   timeStart: string | null;
   timeEnd: string | null;
   timeDisplay: string;
+  /** 1 to 3 theme IDs (first is primary) */
+  themes?: string[];
+  themesLocked?: boolean;
+  /** Primary theme ID (kept for backwards compatibility) */
   category: EventCategory;
   status?: EventStatus;
   isFlagship: boolean;
@@ -18,7 +57,7 @@ export interface CalendarEvent {
   price: string;
   managerHandle: string;
   tags: string[];
-  /** Strictly at most 1 cover image URL (or compressed data URL); always null for past weeks */
+  /** Strictly at most 1 cover image URL (or compressed data URL); always null for past days */
   coverUrl: string | null;
   sourceChannel: string | null;
   isRestrictedPreview?: boolean;
@@ -58,6 +97,7 @@ export interface EventStatItem {
   title: string;
   date: string;
   category: EventCategory;
+  themes?: string[];
   isUpcoming: boolean;
   views: number;
   bookings: number;
@@ -67,6 +107,8 @@ export interface EventStatItem {
 
 export interface CategoryStatItem {
   category: EventCategory;
+  label?: string;
+  colorKey?: ThemeColorKey;
   views: number;
   bookings: number;
   conversionPct: number;
@@ -108,7 +150,9 @@ export interface EventsPayload {
   channel: string;
   channelTitle: string;
   updatedAt: string;
-  currentWeekStart: string; // YYYY-MM-DD (Monday of MSK week)
+  todayIso?: string;
+  currentWeekStart: string;
+  themes?: ThemeConfig[];
   events: CalendarEvent[];
   rules?: RulesConfig;
   /** Only returned to authenticated staff (admin or moderator) */

@@ -53,10 +53,16 @@ jobs:
           VERCEL_SYNC_URL: ${{ secrets.VERCEL_SYNC_URL }}
           SYNC_SECRET: ${{ secrets.SYNC_SECRET }}
         run: |
-          if [ -n "$VERCEL_SYNC_URL" ] && [ -n "$SYNC_SECRET" ]; then
+          CLEAN_URL=$(printf '%s' "$VERCEL_SYNC_URL" | tr -d '[:space:]')
+          CLEAN_SECRET=$(printf '%s' "$SYNC_SECRET" | tr -d '[:space:]')
+          if [ -n "$CLEAN_URL" ] && [ -n "$CLEAN_SECRET" ]; then
+            case "$CLEAN_URL" in
+              */api/sync) TARGET_URL="$CLEAN_URL" ;;
+              *) TARGET_URL="${CLEAN_URL%/}/api/sync" ;;
+            esac
             echo "Triggering live Vercel sync..."
-            curl -fsS -X POST "$VERCEL_SYNC_URL" \
-              -H "Authorization: Bearer $SYNC_SECRET" || echo "::warning::Vercel sync endpoint returned an error"
+            curl -fsS --max-time 28 --retry 2 -X POST "$TARGET_URL" \
+              -H "Authorization: Bearer $CLEAN_SECRET" || echo "::warning::Vercel sync endpoint returned an error"
           else
             echo "VERCEL_SYNC_URL / SYNC_SECRET not set; skipping remote Vercel sync."
           fi

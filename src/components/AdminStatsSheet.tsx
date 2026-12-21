@@ -11,18 +11,19 @@ import {
   Users,
   X,
 } from 'lucide-react';
-import type { AnalyticsSummary } from '../types';
+import type { AnalyticsSummary, ThemeConfig } from '../types';
 import { fetchAdminStats } from '../utils/api';
-import { CATEGORIES } from '../utils/categories';
+import { DEFAULT_THEMES, resolveThemeMeta, VELVET_PALETTE } from '../utils/categories';
 import { formatHumanDate } from '../utils/dates';
 import { getTelegramWebApp, hapticLight, hapticSelection } from '../utils/telegram';
 
 interface AdminStatsSheetProps {
   open: boolean;
+  themes?: ThemeConfig[];
   onClose: () => void;
 }
 
-export function AdminStatsSheet({ open, onClose }: AdminStatsSheetProps) {
+export function AdminStatsSheet({ open, themes = DEFAULT_THEMES, onClose }: AdminStatsSheetProps) {
   const [stats, setStats] = useState<AnalyticsSummary | null>(null);
   const [scope, setScope] = useState<'upcoming' | 'all'>('upcoming');
   const [loading, setLoading] = useState(false);
@@ -198,7 +199,7 @@ export function AdminStatsSheet({ open, onClose }: AdminStatsSheetProps) {
               </div>
               <div className="stats-mini-pill">
                 <Archive size={13} color="#e5be84" />
-                Архив недель: <strong>{stats.pastWeekViews}</strong>
+                Архив дней: <strong>{stats.pastWeekViews}</strong>
               </div>
             </div>
 
@@ -237,13 +238,13 @@ export function AdminStatsSheet({ open, onClose }: AdminStatsSheetProps) {
               ) : (
                 <div className="stats-events-list">
                   {filteredEvents.map((ev) => {
-                    const cat = CATEGORIES[ev.category] ?? CATEGORIES.timecafe;
+                    const meta = resolveThemeMeta(ev.category, themes);
                     return (
                       <div key={ev.eventId} className="stats-event-row">
                         <div className="stats-event-head">
                           <span
                             className="chip-dot"
-                            style={{ background: cat.color, flexShrink: 0 }}
+                            style={{ background: meta.color, flexShrink: 0 }}
                           />
                           <span className="stats-event-title">{ev.title}</span>
                           {ev.date && (
@@ -271,21 +272,24 @@ export function AdminStatsSheet({ open, onClose }: AdminStatsSheetProps) {
               )}
             </div>
 
-            {/* Real format popularity based on actual event views & bookings */}
+            {/* Real theme popularity based on actual event views & bookings */}
             <div className="stats-section">
-              <div className="stats-section-title">Интерес по форматам (просмотры / запись)</div>
+              <div className="stats-section-title">Интерес по тематикам (просмотры / запись)</div>
               <div className="stats-filters-list">
                 {stats.categoryStats.map((item) => {
-                  const cat = CATEGORIES[item.category] ?? CATEGORIES.timecafe;
+                  const meta = resolveThemeMeta(item.category, themes);
+                  const barColor =
+                    (item.colorKey && VELVET_PALETTE[item.colorKey]?.color) || meta.color;
+                  const label = item.label || meta.label;
                   const pct =
                     item.views > 0 ? Math.max(6, Math.round((item.views / maxCatViews) * 100)) : 0;
                   return (
                     <div key={item.category} className="stats-filter-row wide">
-                      <span className="stats-filter-name">{cat.label}</span>
+                      <span className="stats-filter-name">{label}</span>
                       <div className="stats-filter-track">
                         <div
                           className="stats-filter-fill"
-                          style={{ width: `${pct}%`, background: cat.color }}
+                          style={{ width: `${pct}%`, background: barColor }}
                         />
                       </div>
                       <span className="stats-filter-val">

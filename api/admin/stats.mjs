@@ -14,7 +14,7 @@ export default async function handler(req, res) {
       return sendJson(res, 403, { error: 'Статистика доступна только администраторам' });
     }
 
-    const stats = await readAnalyticsSummary(store.events);
+    const stats = await readAnalyticsSummary(store.events, store.themes);
     return sendJson(res, 200, { ok: true, stats });
   } catch (err) {
     console.error('[api/admin/stats] Error:', err);

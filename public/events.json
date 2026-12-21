@@ -13,7 +13,7 @@
       "coverUrl": null,
       "sourceChannel": "Massage Band",
       "status": "active",
-      "category": "timecafe",
+      "category": "body",
       "price": "Уточняйте при записи",
       "summary": "Подробности и программа — в оригинальном посте канала.",
       "managerHandle": "@senscafe",
@@ -21,18 +21,21 @@
       "timeStart": null,
       "timeEnd": null,
       "timeDisplay": "вечер",
-      "isFlagship": false
+      "isFlagship": false,
+      "themes": [
+        "body"
+      ]
     },
     {
       "id": "post-8719",
       "postId": 8736,
       "postUrl": "https://t.me/sensualcafe/8736",
-      "title": "⭐⭐⭐⭐⭐⭐⭐",
+      "title": "Подробности и программа — в оригинальном посте канала",
       "date": "2026-11-13",
       "coverUrl": null,
       "sourceChannel": "Праймал - свобода проявляться",
       "status": "active",
-      "category": "timecafe",
+      "category": "body",
       "price": "Уточняйте при записи",
       "summary": "Подробности и программа — в оригинальном посте канала.",
       "managerHandle": "@senscafe",
@@ -40,7 +43,10 @@
       "timeStart": null,
       "timeEnd": null,
       "timeDisplay": "вечер",
-      "isFlagship": false
+      "isFlagship": false,
+      "themes": [
+        "body"
+      ]
     },
     {
       "id": "post-8737",
@@ -51,7 +57,7 @@
       "timeStart": "19:00",
       "timeEnd": "22:00",
       "timeDisplay": "19:00 – 22:00",
-      "category": "party",
+      "category": "games",
       "isFlagship": false,
       "summary": "от Игровой комнаты для взрослых мальчиков и девочек 13 ноября 19.00-22.00 БОЛЬШАЯ ЭРОТИЧЕСКАЯ ИГРА НАСТОЛКИ 18+",
       "price": "2000 р-соло ж · 3000 р - соло м · 4000 р-пара",
@@ -64,7 +70,10 @@
       "coverUrl": null,
       "sourceChannel": null,
       "fromDigest": false,
-      "status": "active"
+      "status": "active",
+      "themes": [
+        "games"
+      ]
     },
     {
       "id": "post-8716",
@@ -75,7 +84,7 @@
       "timeStart": "23:00",
       "timeEnd": "06:00",
       "timeDisplay": "23:00 – 06:00",
-      "category": "party",
+      "category": "body",
       "isFlagship": false,
       "summary": "15 ноября, воскресенье ◀️ разбитые носы, кулаки, эстетика пиздиловки за гаражами и панковской свободы ▶️ ....и тут я осознала, как мы всех напугали",
       "price": "Уточняйте при записи",
@@ -86,7 +95,12 @@
       "coverUrl": null,
       "sourceChannel": "поли-бойцовский клуб",
       "fromDigest": false,
-      "status": "active"
+      "status": "active",
+      "themes": [
+        "body",
+        "party",
+        "art"
+      ]
     },
     {
       "id": "post-8718",
@@ -97,7 +111,7 @@
       "timeStart": "19:00",
       "timeEnd": "22:30",
       "timeDisplay": "19:00 – 22:30",
-      "category": "timecafe",
+      "category": "dating",
       "status": "active",
       "isFlagship": false,
       "summary": "Подробности и программа — в оригинальном посте канала.",
@@ -109,7 +123,10 @@
       "coverUrl": null,
       "sourceChannel": null,
       "isRestrictedPreview": false,
-      "fromDigest": true
+      "fromDigest": true,
+      "themes": [
+        "dating"
+      ]
     },
     {
       "id": "post-8732",
@@ -120,7 +137,7 @@
       "timeStart": "19:00",
       "timeEnd": "22:30",
       "timeDisplay": "19:00 – 22:30",
-      "category": "practice",
+      "category": "lecture",
       "status": "active",
       "isFlagship": false,
       "summary": "Подробности и программа — в оригинальном посте канала.",
@@ -132,7 +149,10 @@
       "coverUrl": null,
       "sourceChannel": null,
       "isRestrictedPreview": false,
-      "fromDigest": true
+      "fromDigest": true,
+      "themes": [
+        "lecture"
+      ]
     },
     {
       "id": "post-8735",
@@ -146,7 +166,7 @@
       "timeStart": "19:00",
       "timeEnd": "22:30",
       "timeDisplay": "19:00 – 22:30",
-      "category": "practice",
+      "category": "body",
       "isFlagship": false,
       "summary": "Уже завтра тактильная ролевая сказка для грозных пантер и ласковых кошек. Если Земля — спящая Кошка, то и в каждой из нас дремлет её древняя часть. Та, что знает тело, дыхание, инстинкт. Та, что не просит разрешения проявляться. Та, что…",
       "price": "Тайм-кафе + донейшен",
@@ -157,7 +177,11 @@
         "Тайм-кафе"
       ],
       "isRestrictedPreview": false,
-      "fromDigest": true
+      "fromDigest": true,
+      "themes": [
+        "body",
+        "gender"
+      ]
     },
     {
       "id": "post-8739",
@@ -168,7 +192,7 @@
       "timeStart": "19:00",
       "timeEnd": "22:30",
       "timeDisplay": "19:00 – 22:30",
-      "category": "timecafe",
+      "category": "games",
       "status": "active",
       "isFlagship": false,
       "summary": "Подробности и программа — в оригинальном посте канала.",
@@ -180,7 +204,10 @@
       "coverUrl": null,
       "sourceChannel": null,
       "isRestrictedPreview": false,
-      "fromDigest": true
+      "fromDigest": true,
+      "themes": [
+        "games"
+      ]
     },
     {
       "id": "post-8753",
@@ -191,7 +218,7 @@
       "timeStart": "19:00",
       "timeEnd": "22:00",
       "timeDisplay": "19:00 – 22:00",
-      "category": "timecafe",
+      "category": "games",
       "status": "active",
       "isFlagship": false,
       "summary": "максимально квартирный квартирник переделки известных песен под сенс-тематику просто известные песни",
@@ -203,7 +230,12 @@
       "coverUrl": null,
       "sourceChannel": "Сенс Просвет",
       "isRestrictedPreview": false,
-      "fromDigest": true
+      "fromDigest": true,
+      "themes": [
+        "games",
+        "art",
+        "lecture"
+      ]
     },
     {
       "id": "digest-2026-11-20-23-30-06-00",
@@ -214,7 +246,7 @@
       "timeStart": "19:00",
       "timeEnd": "22:30",
       "timeDisplay": "19:00 – 22:30",
-      "category": "party",
+      "category": "games",
       "status": "active",
       "isFlagship": true,
       "summary": "Подробности и программа — в оригинальном посте канала.",
@@ -224,7 +256,10 @@
       "coverUrl": null,
       "sourceChannel": null,
       "isRestrictedPreview": false,
-      "fromDigest": true
+      "fromDigest": true,
+      "themes": [
+        "games"
+      ]
     },
     {
       "id": "digest-2026-11-20-pinky-night",
@@ -247,7 +282,10 @@
       "coverUrl": null,
       "sourceChannel": "КОВЧЕГ",
       "isRestrictedPreview": false,
-      "fromDigest": true
+      "fromDigest": true,
+      "themes": [
+        "party"
+      ]
     },
     {
       "id": "post-8730",
@@ -258,7 +296,7 @@
       "timeStart": "14:00",
       "timeEnd": "17:00",
       "timeDisplay": "14:00 – 17:00",
-      "category": "practice",
+      "category": "bdsm",
       "status": "active",
       "isFlagship": false,
       "summary": "Подробности и программа — в оригинальном посте канала.",
@@ -268,7 +306,10 @@
       "coverUrl": null,
       "sourceChannel": null,
       "isRestrictedPreview": false,
-      "fromDigest": true
+      "fromDigest": true,
+      "themes": [
+        "bdsm"
+      ]
     },
     {
       "id": "post-8761",
@@ -279,7 +320,7 @@
       "timeStart": "19:00",
       "timeEnd": "22:00",
       "timeDisplay": "19:00 – 22:00",
-      "category": "dating",
+      "category": "games",
       "status": "active",
       "isFlagship": false,
       "summary": "Очередное развлекательное мероприятие от Игровой комнаты для взрослых мальчиков и девочек: игры на раскрепощение, горячие вопросы от ведущих, интересные задания для двоих и групповые эро-фанты ️ можно выбрать свой уровень взаимодействия…",
@@ -292,7 +333,10 @@
       "coverUrl": null,
       "sourceChannel": null,
       "isRestrictedPreview": false,
-      "fromDigest": true
+      "fromDigest": true,
+      "themes": [
+        "games"
+      ]
     },
     {
       "id": "post-8758",
@@ -315,7 +359,11 @@
       "coverUrl": null,
       "sourceChannel": "Massage Band",
       "isRestrictedPreview": false,
-      "fromDigest": true
+      "fromDigest": true,
+      "themes": [
+        "party",
+        "body"
+      ]
     },
     {
       "id": "post-8741",
@@ -326,7 +374,7 @@
       "timeStart": "14:00",
       "timeEnd": "17:00",
       "timeDisplay": "14:00 – 17:00",
-      "category": "practice",
+      "category": "lecture",
       "status": "active",
       "isFlagship": false,
       "summary": "Подробности и программа — в оригинальном посте канала.",
@@ -336,7 +384,10 @@
       "coverUrl": null,
       "sourceChannel": null,
       "isRestrictedPreview": false,
-      "fromDigest": true
+      "fromDigest": true,
+      "themes": [
+        "lecture"
+      ]
     },
     {
       "id": "digest-2026-11-22-лаборатория-полиамории",
@@ -347,7 +398,7 @@
       "timeStart": "19:00",
       "timeEnd": "22:30",
       "timeDisplay": "19:00 – 22:30",
-      "category": "practice",
+      "category": "lecture",
       "status": "active",
       "isFlagship": false,
       "summary": "Подробности и программа — в оригинальном посте канала.",
@@ -359,7 +410,10 @@
       "coverUrl": null,
       "sourceChannel": null,
       "isRestrictedPreview": false,
-      "fromDigest": true
+      "fromDigest": true,
+      "themes": [
+        "lecture"
+      ]
     },
     {
       "id": "post-8773",
@@ -370,7 +424,7 @@
       "timeStart": "19:00",
       "timeEnd": "22:30",
       "timeDisplay": "19:00 – 22:30",
-      "category": "timecafe",
+      "category": "games",
       "status": "active",
       "isFlagship": false,
       "summary": "Клубничка на Берёзке древнерусские источники про сексуальную жизнь: исповедь и язычество. лекция. Лекторка всегда с огромным скепсисом относилась к разговорам об интимной культуре средневековья/раннего нового времени, но гениальная…",
@@ -382,7 +436,11 @@
       "coverUrl": null,
       "sourceChannel": "Сенс Просвет",
       "isRestrictedPreview": false,
-      "fromDigest": true
+      "fromDigest": true,
+      "themes": [
+        "games",
+        "lecture"
+      ]
     },
     {
       "id": "post-8780",
@@ -393,7 +451,7 @@
       "timeStart": "19:00",
       "timeEnd": "21:30",
       "timeDisplay": "19:00 – 21:30",
-      "category": "timecafe",
+      "category": "lecture",
       "status": "active",
       "isFlagship": false,
       "summary": "oсенняя и зимняя хандра: как поддержать себя в тёмные времена Интерактивная психологическая лекция",
@@ -405,7 +463,10 @@
       "coverUrl": null,
       "sourceChannel": "КОВЧЕГ",
       "isRestrictedPreview": false,
-      "fromDigest": true
+      "fromDigest": true,
+      "themes": [
+        "lecture"
+      ]
     },
     {
       "id": "post-8788",
@@ -416,7 +477,7 @@
       "timeStart": "18:00",
       "timeEnd": "22:30",
       "timeDisplay": "18:00 – 22:30",
-      "category": "timecafe",
+      "category": "bdsm",
       "status": "active",
       "isFlagship": false,
       "summary": "Трогаем ножки и учимся делать массаж. Посвятим сей прекрасный вечер массажу ног и стоп. Будем водить пальцами по самым чувствительным точкам, давить, гладить и кайфовать с обеих сторон.",
@@ -428,7 +489,11 @@
       "coverUrl": null,
       "sourceChannel": "Massage Band",
       "isRestrictedPreview": false,
-      "fromDigest": true
+      "fromDigest": true,
+      "themes": [
+        "bdsm",
+        "body"
+      ]
     },
     {
       "id": "post-8796",
@@ -439,7 +504,7 @@
       "timeStart": "19:00",
       "timeEnd": "22:30",
       "timeDisplay": "19:00 – 22:30",
-      "category": "timecafe",
+      "category": "games",
       "status": "active",
       "isFlagship": false,
       "summary": "Свободный вечер для разговоров Дорогие сенсики, уставшие души и утомленные ноябрьским гнетом! Приглашаем вас на «кухонную» посиделку, где можно не прятать свои настоящие чувства за маской беззаботности. Мы собираемся, чтобы разделить…",
@@ -451,7 +516,10 @@
       "coverUrl": null,
       "sourceChannel": "КОВЧЕГ",
       "isRestrictedPreview": false,
-      "fromDigest": true
+      "fromDigest": true,
+      "themes": [
+        "games"
+      ]
     },
     {
       "id": "post-8802",
@@ -462,7 +530,7 @@
       "timeStart": "18:00",
       "timeEnd": "22:00",
       "timeDisplay": "18:00 – 22:00",
-      "category": "dating",
+      "category": "lecture",
       "status": "active",
       "isFlagship": false,
       "summary": "Вокруг секс-позитивного сообщества, как и вокруг секса и большинства телесных практик всегда много мифов, тайн, сплетен и выдумок. Давайте соберемся и найдем где же все-таки правда: Мифы, которые в этот раз вынесли на обсуждение…",
@@ -472,7 +540,11 @@
       "coverUrl": null,
       "sourceChannel": null,
       "isRestrictedPreview": false,
-      "fromDigest": true
+      "fromDigest": true,
+      "themes": [
+        "lecture",
+        "body"
+      ]
     },
     {
       "id": "post-8774",
@@ -483,7 +555,7 @@
       "timeStart": "23:00",
       "timeEnd": "06:00",
       "timeDisplay": "23:00 – 06:00",
-      "category": "party",
+      "category": "bdsm",
       "status": "active",
       "isFlagship": false,
       "summary": "камерное тактильное мероприятие в атмосфере полумрака от Игровой комнаты для взрослых мальчиков и девочек: показательные экшны от мастеров и практики, беседы по душам, этикетные и свободные взаимодействия Программа мероприятия:",
@@ -497,7 +569,12 @@
       "coverUrl": null,
       "sourceChannel": null,
       "isRestrictedPreview": false,
-      "fromDigest": true
+      "fromDigest": true,
+      "themes": [
+        "bdsm",
+        "party",
+        "body"
+      ]
     },
     {
       "id": "post-8795",
@@ -508,7 +585,7 @@
       "timeStart": "14:00",
       "timeEnd": "17:00",
       "timeDisplay": "14:00 – 17:00",
-      "category": "dating",
+      "category": "body",
       "status": "active",
       "isFlagship": false,
       "summary": "от Игровой комнаты для взрослых мальчиков и девочек Сценарии сессий и ролевых игр, эмоции и погружение, диалоги во время прелюдии, психологические моменты эротических игр костюмы и образы: одежда и аксессуары для Верхнего и нижнего…",
@@ -520,7 +597,11 @@
       "coverUrl": null,
       "sourceChannel": null,
       "isRestrictedPreview": false,
-      "fromDigest": true
+      "fromDigest": true,
+      "themes": [
+        "body",
+        "lecture"
+      ]
     },
     {
       "id": "post-8799",
@@ -531,7 +612,7 @@
       "timeStart": "17:30",
       "timeEnd": "22:00",
       "timeDisplay": "17:30 – 22:00",
-      "category": "dating",
+      "category": "games",
       "status": "active",
       "isFlagship": false,
       "summary": "Встреча в камерной уютной обстановке: отличная компания, веселое настроение, интерактивы и секс-позитивная атмосфера от Игровой комнаты для взрослых мальчиков и девочек Знакомимся, общаемся в теплой дружеской атмосфере. Для победителей…",
@@ -543,7 +624,10 @@
       "coverUrl": null,
       "sourceChannel": null,
       "isRestrictedPreview": false,
-      "fromDigest": true
+      "fromDigest": true,
+      "themes": [
+        "games"
+      ]
     },
     {
       "id": "post-8778",
@@ -566,7 +650,10 @@
       "coverUrl": null,
       "sourceChannel": null,
       "isRestrictedPreview": false,
-      "fromDigest": true
+      "fromDigest": true,
+      "themes": [
+        "party"
+      ]
     },
     {
       "id": "digest-2026-11-29-секс-в-долгосрочных-отношениях",
@@ -577,7 +664,7 @@
       "timeStart": "14:30",
       "timeEnd": "17:00",
       "timeDisplay": "14:30 – 17:00",
-      "category": "timecafe",
+      "category": "lecture",
       "status": "active",
       "isFlagship": false,
       "summary": "Секс в долгосрочных отношениях — данность или выбор? лекция - разговорка 29 ноября, 14.30 - 17.00",
@@ -589,7 +676,10 @@
       "coverUrl": null,
       "sourceChannel": "Сенс Просвет",
       "isRestrictedPreview": false,
-      "fromDigest": true
+      "fromDigest": true,
+      "themes": [
+        "lecture"
+      ]
     },
     {
       "id": "digest-2026-11-29-бдсм-практикум-от-фореста",
@@ -600,7 +690,7 @@
       "timeStart": "19:00",
       "timeEnd": "22:30",
       "timeDisplay": "19:00 – 22:30",
-      "category": "practice",
+      "category": "bdsm",
       "status": "active",
       "isFlagship": false,
       "summary": "Подробности и программа — в оригинальном посте канала.",
@@ -610,7 +700,10 @@
       "coverUrl": null,
       "sourceChannel": null,
       "isRestrictedPreview": false,
-      "fromDigest": true
+      "fromDigest": true,
+      "themes": [
+        "bdsm"
+      ]
     },
     {
       "id": "post-8818",
@@ -621,7 +714,7 @@
       "timeStart": "19:00",
       "timeEnd": "22:30",
       "timeDisplay": "19:00 – 22:30",
-      "category": "timecafe",
+      "category": "lecture",
       "status": "active",
       "isFlagship": false,
       "summary": "Свободные отношения, ориентация, матриархат — как далеко мы ушли от животных? 30 ноября, понедельник Привет, на связи Мерана, и мы вновь собираемся для повторения занимательной лекции и расширения горизонтов!",
@@ -633,7 +726,10 @@
       "coverUrl": null,
       "sourceChannel": "КОВЧЕГ",
       "isRestrictedPreview": false,
-      "fromDigest": true
+      "fromDigest": true,
+      "themes": [
+        "lecture"
+      ]
     },
     {
       "id": "post-8844",
@@ -644,7 +740,7 @@
       "timeStart": "18:00",
       "timeEnd": "22:00",
       "timeDisplay": "18:00 – 22:00",
-      "category": "timecafe",
+      "category": "games",
       "status": "active",
       "isFlagship": false,
       "summary": "свободный вечер в сенс Этот вечер – чтобы встретиться лицом к лицу, забыть обо всём постороннем и просто побыть вместе. Потому что именно здесь рождается особая магия общения — настоящее присутствие друг друга, понимание без слов и…",
@@ -656,7 +752,10 @@
       "coverUrl": null,
       "sourceChannel": null,
       "isRestrictedPreview": false,
-      "fromDigest": true
+      "fromDigest": true,
+      "themes": [
+        "games"
+      ]
     },
     {
       "id": "post-8828",
@@ -667,7 +766,7 @@
       "timeStart": "19:00",
       "timeEnd": "22:00",
       "timeDisplay": "19:00 – 22:00",
-      "category": "timecafe",
+      "category": "body",
       "status": "active",
       "isFlagship": false,
       "summary": "bonjour mesdames et messieurs этим вечером мы будем не просто котячиться. мы будем делать это со вкусом. для этого нас посетит специальный гость - известный стиляга, мастер комплиментов, покоритель женских (и не только) сердец, а также…",
@@ -679,13 +778,16 @@
       "coverUrl": null,
       "sourceChannel": "Massage Band",
       "isRestrictedPreview": false,
-      "fromDigest": true
+      "fromDigest": true,
+      "themes": [
+        "body"
+      ]
     },
     {
       "id": "post-8836",
       "postId": 8857,
       "postUrl": "https://t.me/sensualcafe/8857",
-      "title": "⭐⭐⭐⭐⭐⭐⭐",
+      "title": "Ищем своего второго зверя по запаху, вкусу и касаниям",
       "date": "2026-12-03",
       "coverUrl": null,
       "sourceChannel": "Праймал - свобода проявляться",
@@ -703,7 +805,11 @@
         "Тайм-кафе"
       ],
       "isRestrictedPreview": false,
-      "fromDigest": true
+      "fromDigest": true,
+      "themes": [
+        "dating",
+        "body"
+      ]
     },
     {
       "id": "post-8840",
@@ -714,7 +820,7 @@
       "timeStart": "19:00",
       "timeEnd": "22:00",
       "timeDisplay": "19:00 – 22:00",
-      "category": "dating",
+      "category": "bdsm",
       "status": "active",
       "isFlagship": false,
       "summary": "ПОСЛЕДНИЙ ШАНС В ЭТОМ ГОДУ! Если вы давно собирались познакомиться с шибари, но всё откладывали, у нас для вас новость: 4 декабря состоится последняя в этом году встреча знакомств в СИБУЙ.",
@@ -724,7 +830,11 @@
       "coverUrl": null,
       "sourceChannel": null,
       "isRestrictedPreview": false,
-      "fromDigest": true
+      "fromDigest": true,
+      "themes": [
+        "bdsm",
+        "dating"
+      ]
     },
     {
       "id": "digest-2026-12-04-поли-вписка",
@@ -747,7 +857,10 @@
       "coverUrl": null,
       "sourceChannel": null,
       "isRestrictedPreview": false,
-      "fromDigest": true
+      "fromDigest": true,
+      "themes": [
+        "party"
+      ]
     },
     {
       "id": "digest-2026-12-05-чувственный-бондаж",
@@ -758,7 +871,7 @@
       "timeStart": "15:00",
       "timeEnd": "18:00",
       "timeDisplay": "15:00 – 18:00",
-      "category": "practice",
+      "category": "bdsm",
       "status": "active",
       "isFlagship": false,
       "summary": "практический тренинг от Игровой комнаты для взрослых мальчиков и девочек Что будет на встрече? Разберем различные сценарии фиксации, познакомимся со всеми аспектами этой практики, потренируемся в разных вариантах - наручники, веревки,…",
@@ -768,7 +881,11 @@
       "coverUrl": null,
       "sourceChannel": null,
       "isRestrictedPreview": false,
-      "fromDigest": true
+      "fromDigest": true,
+      "themes": [
+        "bdsm",
+        "body"
+      ]
     },
     {
       "id": "post-8843",
@@ -779,7 +896,7 @@
       "timeStart": "19:00",
       "timeEnd": "22:00",
       "timeDisplay": "19:00 – 22:00",
-      "category": "practice",
+      "category": "bdsm",
       "status": "active",
       "isFlagship": false,
       "summary": "пси-доминирование в БДСМ подчинение, принуждение, пси-садизм, принадлежность, чмор и т.п. от Игровой комнаты для взрослых мальчиков и девочек",
@@ -789,7 +906,10 @@
       "coverUrl": null,
       "sourceChannel": null,
       "isRestrictedPreview": false,
-      "fromDigest": true
+      "fromDigest": true,
+      "themes": [
+        "bdsm"
+      ]
     },
     {
       "id": "post-8829",
@@ -815,7 +935,11 @@
       "coverUrl": null,
       "sourceChannel": null,
       "isRestrictedPreview": false,
-      "fromDigest": true
+      "fromDigest": true,
+      "themes": [
+        "party",
+        "body"
+      ]
     },
     {
       "id": "digest-2026-12-06-13-00-21-00",
@@ -826,7 +950,7 @@
       "timeStart": "19:00",
       "timeEnd": "22:30",
       "timeDisplay": "19:00 – 22:30",
-      "category": "timecafe",
+      "category": "games",
       "status": "active",
       "isFlagship": false,
       "summary": "Подробности и программа — в оригинальном посте канала.",
@@ -836,7 +960,10 @@
       "coverUrl": null,
       "sourceChannel": null,
       "isRestrictedPreview": false,
-      "fromDigest": true
+      "fromDigest": true,
+      "themes": [
+        "games"
+      ]
     },
     {
       "id": "post-8854",
@@ -847,7 +974,7 @@
       "timeStart": "19:00",
       "timeEnd": "22:30",
       "timeDisplay": "19:00 – 22:30",
-      "category": "practice",
+      "category": "gender",
       "status": "active",
       "isFlagship": false,
       "summary": "Закрытое событие канала bastión — подробное описание доступно при открытии поста в Telegram.",
@@ -859,7 +986,11 @@
       "coverUrl": null,
       "sourceChannel": "bastión",
       "isRestrictedPreview": true,
-      "fromDigest": true
+      "fromDigest": true,
+      "themes": [
+        "gender",
+        "bdsm"
+      ]
     },
     {
       "id": "post-8856",
@@ -870,7 +1001,7 @@
       "timeStart": "19:00",
       "timeEnd": "22:30",
       "timeDisplay": "19:00 – 22:30",
-      "category": "timecafe",
+      "category": "games",
       "status": "active",
       "isFlagship": false,
       "summary": "разговорка - пооралка Мы не проводили Вечер Неловкостей с лета, и уверены, что вы успели знатно нахуевертить. Приходите подвести итоги года.",
@@ -882,7 +1013,11 @@
       "coverUrl": null,
       "sourceChannel": "Сенс Просвет",
       "isRestrictedPreview": false,
-      "fromDigest": true
+      "fromDigest": true,
+      "themes": [
+        "games",
+        "lecture"
+      ]
     },
     {
       "id": "post-8859",
@@ -893,7 +1028,7 @@
       "timeStart": "19:00",
       "timeEnd": "22:30",
       "timeDisplay": "19:00 – 22:30",
-      "category": "practice",
+      "category": "art",
       "status": "active",
       "isFlagship": false,
       "summary": "Разговорник-практикум про Ню и Арт-ню фотографию @albedriosa и @kellot продолжат развлекать фотографов, моделей и им сочувствующих вечерней разговоркой вокруг Ню и Арт-ню фото! Да и вообще вокруг любого фото, где есть человек, но…",
@@ -905,7 +1040,11 @@
       "coverUrl": null,
       "sourceChannel": "КОВЧЕГ",
       "isRestrictedPreview": false,
-      "fromDigest": true
+      "fromDigest": true,
+      "themes": [
+        "art",
+        "lecture"
+      ]
     },
     {
       "id": "post-8863",
@@ -916,7 +1055,7 @@
       "timeStart": "19:00",
       "timeEnd": "22:30",
       "timeDisplay": "19:00 – 22:30",
-      "category": "practice",
+      "category": "bdsm",
       "status": "active",
       "isFlagship": false,
       "summary": "власть, ответственность, подчинение - что, для чего и из-за чего Привет! На связи мы - практик, грешник Форест и психотерапевтка Ася Гавань. Мы размышляли, с чего стоит начать обсуждение особенностей психики и отношений, да решили не…",
@@ -928,18 +1067,22 @@
       "coverUrl": null,
       "sourceChannel": "❤️‍🔥Грех🖤",
       "isRestrictedPreview": false,
-      "fromDigest": true
+      "fromDigest": true,
+      "themes": [
+        "bdsm",
+        "lecture"
+      ]
     },
     {
       "id": "post-8876",
       "postId": 8912,
       "postUrl": "https://t.me/sensualcafe/8912",
-      "title": "⭐⭐⭐⭐⭐⭐⭐",
+      "title": "Тантрическое погружение 11 декабря, пятница Тантрическая тактиль",
       "date": "2026-12-11",
       "timeStart": "19:00",
       "timeEnd": "22:30",
       "timeDisplay": "19:00 – 22:30",
-      "category": "practice",
+      "category": "body",
       "status": "active",
       "isFlagship": false,
       "summary": "тантрическое погружение 11 декабря, пятница Тантрическая тактильная практика в праймал вариации.",
@@ -949,7 +1092,10 @@
       "coverUrl": null,
       "sourceChannel": "Праймал - свобода проявляться",
       "isRestrictedPreview": false,
-      "fromDigest": true
+      "fromDigest": true,
+      "themes": [
+        "body"
+      ]
     },
     {
       "id": "post-8877",
@@ -974,7 +1120,11 @@
         "До 30 мест"
       ],
       "isRestrictedPreview": false,
-      "fromDigest": true
+      "fromDigest": true,
+      "themes": [
+        "party",
+        "bdsm"
+      ]
     },
     {
       "id": "post-8742",
@@ -997,7 +1147,12 @@
         "Ночная"
       ],
       "isRestrictedPreview": false,
-      "fromDigest": true
+      "fromDigest": true,
+      "themes": [
+        "party",
+        "dating",
+        "art"
+      ]
     },
     {
       "id": "post-8864",
@@ -1008,7 +1163,7 @@
       "timeStart": "14:00",
       "timeEnd": "17:00",
       "timeDisplay": "14:00 – 17:00",
-      "category": "practice",
+      "category": "games",
       "status": "active",
       "isFlagship": false,
       "summary": "практический тренинг от Игровой комнаты для взрослых мальчиков и девочек Что будет на встрече?",
@@ -1018,7 +1173,10 @@
       "coverUrl": null,
       "sourceChannel": null,
       "isRestrictedPreview": false,
-      "fromDigest": true
+      "fromDigest": true,
+      "themes": [
+        "games"
+      ]
     },
     {
       "id": "post-8887",
@@ -1029,7 +1187,7 @@
       "timeStart": "19:00",
       "timeEnd": "22:30",
       "timeDisplay": "19:00 – 22:30",
-      "category": "timecafe",
+      "category": "gender",
       "status": "active",
       "isFlagship": false,
       "summary": "Закрытое событие канала bastión — подробное описание доступно при открытии поста в Telegram.",
@@ -1041,7 +1199,10 @@
       "coverUrl": null,
       "sourceChannel": "bastión",
       "isRestrictedPreview": true,
-      "fromDigest": true
+      "fromDigest": true,
+      "themes": [
+        "gender"
+      ]
     },
     {
       "id": "digest-2026-12-12-kino-noch-anyuty",
@@ -1064,7 +1225,12 @@
       "coverUrl": null,
       "sourceChannel": "bastión",
       "isRestrictedPreview": true,
-      "fromDigest": true
+      "fromDigest": true,
+      "themes": [
+        "party",
+        "games",
+        "gender"
+      ]
     },
     {
       "id": "post-8896",
@@ -1075,7 +1241,7 @@
       "timeStart": "14:00",
       "timeEnd": "17:00",
       "timeDisplay": "14:00 – 17:00",
-      "category": "dating",
+      "category": "games",
       "status": "active",
       "isFlagship": false,
       "summary": "13 декабря, 14.00 - 17.00 Ведет: Тома Стулова, ведущая коммуникативных игр и творческих мероприятий, женщина с бесконечной батарейкой Разбавим наш уже традиционный секси-нетворкинг настольными и разговорными играми. Искренние знакомства…",
@@ -1087,7 +1253,12 @@
       "coverUrl": null,
       "sourceChannel": "Сенс Просвет",
       "isRestrictedPreview": false,
-      "fromDigest": true
+      "fromDigest": true,
+      "themes": [
+        "games",
+        "lecture",
+        "dating"
+      ]
     },
     {
       "id": "post-8897",
@@ -1098,7 +1269,7 @@
       "timeStart": "19:00",
       "timeEnd": "22:00",
       "timeDisplay": "19:00 – 22:00",
-      "category": "practice",
+      "category": "body",
       "status": "active",
       "isFlagship": false,
       "summary": "13 декабря, воскресенье Учимся отдавать телу контроль над тем, что оно чувствует, вместе с Хельгой Приходя на психотерапию мы учимся чувствовать и давать место своим эмоциям. Мы обучаемая перестраивать мысли и формировать новые…",
@@ -1112,7 +1283,12 @@
       "coverUrl": null,
       "sourceChannel": "Сенс Просвет",
       "isRestrictedPreview": false,
-      "fromDigest": true
+      "fromDigest": true,
+      "themes": [
+        "body",
+        "lecture",
+        "gender"
+      ]
     },
     {
       "id": "post-8903",
@@ -1123,7 +1299,7 @@
       "timeStart": "19:00",
       "timeEnd": "22:00",
       "timeDisplay": "19:00 – 22:00",
-      "category": "practice",
+      "category": "lecture",
       "status": "active",
       "isFlagship": false,
       "summary": "14 дек, понедельник Лекция про курение, биологию и психологию зависимости Сосалки, соски, дуделки, раковые палочки, дьявольские палочки, ашки, сижки и калики.",
@@ -1135,7 +1311,10 @@
       "coverUrl": null,
       "sourceChannel": "КОВЧЕГ",
       "isRestrictedPreview": false,
-      "fromDigest": true
+      "fromDigest": true,
+      "themes": [
+        "lecture"
+      ]
     },
     {
       "id": "post-8905",
@@ -1146,7 +1325,7 @@
       "timeStart": "19:00",
       "timeEnd": "22:30",
       "timeDisplay": "19:00 – 22:30",
-      "category": "timecafe",
+      "category": "games",
       "status": "active",
       "isFlagship": false,
       "summary": "Встреча для любителей пососать кальянчик А вы помните, что Sens — это еще и кальянная? 15 декабря вспомним вместе:D Соберемся на чиловые посиделки/полежалки. Подымим, попиздим про жизнь. Все как обычно, без фильтров и претензий.…",
@@ -1158,7 +1337,10 @@
       "coverUrl": null,
       "sourceChannel": null,
       "isRestrictedPreview": false,
-      "fromDigest": true
+      "fromDigest": true,
+      "themes": [
+        "games"
+      ]
     },
     {
       "id": "post-8910",
@@ -1172,7 +1354,7 @@
       "timeStart": "19:00",
       "timeEnd": "22:00",
       "timeDisplay": "19:00 – 22:00",
-      "category": "practice",
+      "category": "lecture",
       "isFlagship": false,
       "summary": "лекция, вопросы, практика Проявленность: как быть зaмeтным и нe предавать ceбя Ну что, снова молчишь?",
       "price": "Тайм-кафе + донейшен",
@@ -1182,7 +1364,10 @@
         "Тайм-кафе"
       ],
       "isRestrictedPreview": false,
-      "fromDigest": true
+      "fromDigest": true,
+      "themes": [
+        "lecture"
+      ]
     },
     {
       "id": "post-8922",
@@ -1193,7 +1378,7 @@
       "timeStart": "19:00",
       "timeEnd": "22:30",
       "timeDisplay": "19:00 – 22:30",
-      "category": "practice",
+      "category": "bdsm",
       "status": "active",
       "isFlagship": false,
       "summary": "⏹️⏹️⏹️⏹️⏹️⏹️⏹️⏹️⏹️⏹️ Не хило зашёл предыдущий практикум народу, и потому чего вам душу травить ожиданиями? Кто не успел на прошлом, есть возможность вписаться в это бесо... непотре... мероприятие по закреплению на практике того, что вы…",
@@ -1203,7 +1388,10 @@
       "coverUrl": null,
       "sourceChannel": "❤️‍🔥Грех🖤",
       "isRestrictedPreview": false,
-      "fromDigest": true
+      "fromDigest": true,
+      "themes": [
+        "bdsm"
+      ]
     },
     {
       "id": "post-8927",
@@ -1226,7 +1414,10 @@
       "coverUrl": null,
       "sourceChannel": null,
       "isRestrictedPreview": false,
-      "fromDigest": true
+      "fromDigest": true,
+      "themes": [
+        "dating"
+      ]
     },
     {
       "id": "post-8929",
@@ -1252,7 +1443,12 @@
       "coverUrl": null,
       "sourceChannel": null,
       "isRestrictedPreview": false,
-      "fromDigest": true
+      "fromDigest": true,
+      "themes": [
+        "party",
+        "bdsm",
+        "body"
+      ]
     },
     {
       "id": "post-8906",
@@ -1263,7 +1459,7 @@
       "timeStart": "14:00",
       "timeEnd": "17:00",
       "timeDisplay": "14:00 – 17:00",
-      "category": "dating",
+      "category": "body",
       "status": "active",
       "isFlagship": false,
       "summary": "Самый необычный формат быстрых знакомств: ️смена партнера каждые 15 минут (участвуют 7 девушек и 7 парней) ️использование массажных аксессуаров, игрушек, девайсов - более 40 видов",
@@ -1275,7 +1471,11 @@
       "coverUrl": null,
       "sourceChannel": null,
       "isRestrictedPreview": false,
-      "fromDigest": true
+      "fromDigest": true,
+      "themes": [
+        "body",
+        "dating"
+      ]
     },
     {
       "id": "post-8911",
@@ -1286,7 +1486,7 @@
       "timeStart": "17:30",
       "timeEnd": "22:30",
       "timeDisplay": "17:30 – 22:30",
-      "category": "dating",
+      "category": "games",
       "status": "active",
       "isFlagship": false,
       "summary": "предновогодняя вечеринка Встреча в камерной уютной обстановке: отличная компания, веселое настроение, интерактивы и секс-позитивная атмосфера от Игровой комнаты для взрослых мальчиков и девочек Знакомимся, общаемся и отмечаем Новый год…",
@@ -1298,7 +1498,11 @@
       "coverUrl": null,
       "sourceChannel": null,
       "isRestrictedPreview": false,
-      "fromDigest": true
+      "fromDigest": true,
+      "themes": [
+        "games",
+        "party"
+      ]
     },
     {
       "id": "post-8934",
@@ -1309,7 +1513,7 @@
       "timeStart": "19:00",
       "timeEnd": "22:30",
       "timeDisplay": "19:00 – 22:30",
-      "category": "timecafe",
+      "category": "body",
       "status": "active",
       "isFlagship": false,
       "summary": "Подробности и программа — в оригинальном посте канала.",
@@ -1321,7 +1525,10 @@
       "coverUrl": null,
       "sourceChannel": null,
       "isRestrictedPreview": false,
-      "fromDigest": true
+      "fromDigest": true,
+      "themes": [
+        "body"
+      ]
     },
     {
       "id": "post-8947",
@@ -1332,7 +1539,7 @@
       "coverUrl": "https://cdn4.telesco.pe/file/Z0K54cGwpJX2HhkhPCkuxYKdkIIJqa_Cr-roImEb5dOZfVHEtxfUck946Kl9_o-MRcvrBkJG58mu4c0MVHsx2EfzppvELavQg6TWxeN_n6icJ00PBAlmcjUZWzllKNLY0EVQq0tL6ijRrnsOWiGMYvlbSWBfxdV-lApSUSu1FVAfkADAEu4M-IOWxyNpEQlNJNNOPgqZI3KTVhIRLfS_e43l_E3YyvpKayayZyKjbZq48ZVGX2YSN0b637R-5iiQmhTX4a8hnn8sxXuSDJKhsTV7grf6kAiEdhzfkGqkvY7Tco6tx9ucTCPtI3xtkuEZd4r2UZusEB2RS_RJNemm7g.jpg",
       "sourceChannel": null,
       "status": "active",
-      "category": "practice",
+      "category": "lecture",
       "price": "Тайм-кафе + донейшен",
       "summary": "21 декабря, понедельник знакомство с пространством и людьми, последнее в 2026 для новеньких и не только",
       "managerHandle": "@senscafe",
@@ -1344,7 +1551,11 @@
       "timeDisplay": "19:00 – 22:00",
       "isFlagship": false,
       "isRestrictedPreview": false,
-      "fromDigest": true
+      "fromDigest": true,
+      "themes": [
+        "lecture",
+        "dating"
+      ]
     },
     {
       "id": "post-8950",
@@ -1355,7 +1566,7 @@
       "timeStart": "19:00",
       "timeEnd": "22:30",
       "timeDisplay": "19:00 – 22:30",
-      "category": "timecafe",
+      "category": "games",
       "isFlagship": false,
       "summary": "Бункер-5, предновогодний! Собираемся поиграть в бункер, посмеяться над нелепыми или лепыми сочетаниями характеристик и выяснить наконец почему именно ты такое чудо! Мы долго думали, какую тематику выбрать для пятого бункера и решили,…",
       "price": "Тайм-кафе + донейшен",
@@ -1367,7 +1578,10 @@
       "sourceChannel": null,
       "fromDigest": true,
       "status": "active",
-      "isRestrictedPreview": false
+      "isRestrictedPreview": false,
+      "themes": [
+        "games"
+      ]
     },
     {
       "id": "post-8952",
@@ -1378,7 +1592,7 @@
       "timeStart": "19:00",
       "timeEnd": "22:30",
       "timeDisplay": "19:00 – 22:30",
-      "category": "timecafe",
+      "category": "body",
       "status": "active",
       "isFlagship": false,
       "summary": "расслабление это вообще что? если во время массажа, практик, вечеринок и вечерочков для вас не понятны фразы «отпусти ногу» / «расслабь шею» / «ну вот, отдай мне сейчас…» а в жизни нет-нет, да где-то что-то стрельнет, зажмет и потянет,…",
@@ -1390,7 +1604,10 @@
       "coverUrl": "https://cdn4.telesco.pe/file/WDqvmD761C5GZMKur0cDsj6O--gZcdfQWejwf_5jgVFjCKEEPi0E_moDaHnBEmZnw26RVpul7gFjBNwN4CiX1nj6NcNGIaksIf51ODg7Pv9B0TU4wIloSqvv1OZNfudvmbTWKRXTPvv1CBtQFbXdcgsN0Elgj6ccrWSx3EHnLGkAfXvG5btLl0OjyPWZReAAgBKsi-crif7JP7WK6UBLWyUyG04SE91xCpOjgdhNM_ntnl7m9PooBqNYGFNr_ft-fLTb7yn7L06WeLUyS60WKSQMw04RcSzPM9Xz35Sd6bqiPUtEDa77Kk5vG642RTuXrU4_5GE8Emj8n0PRqNXxVw.jpg",
       "sourceChannel": null,
       "fromDigest": true,
-      "isRestrictedPreview": false
+      "isRestrictedPreview": false,
+      "themes": [
+        "body"
+      ]
     },
     {
       "id": "post-8957",
@@ -1401,7 +1618,7 @@
       "timeStart": "19:00",
       "timeEnd": "22:30",
       "timeDisplay": "19:00 – 22:30",
-      "category": "timecafe",
+      "category": "gender",
       "status": "active",
       "isFlagship": false,
       "summary": "Закрытое событие канала bastión — подробное описание доступно при открытии поста в Telegram.",
@@ -1413,7 +1630,10 @@
       "coverUrl": null,
       "sourceChannel": null,
       "isRestrictedPreview": true,
-      "fromDigest": true
+      "fromDigest": true,
+      "themes": [
+        "gender"
+      ]
     },
     {
       "id": "post-8958",
@@ -1424,7 +1644,7 @@
       "timeStart": "19:00",
       "timeEnd": "22:30",
       "timeDisplay": "19:00 – 22:30",
-      "category": "timecafe",
+      "category": "art",
       "status": "active",
       "isFlagship": false,
       "summary": "25 декабря, пятница говорят, искусство требует жертв. мы считаем, что иногда оно требует немного больше смелости сообщество собрало множество творческих людей, замечательных исполнителей, авторов текстов и песен, а также любителей…",
@@ -1436,7 +1656,10 @@
       "coverUrl": "https://cdn4.telesco.pe/file/vOk25m6QxlhV0MbD3teR96HmMiLq8_iW05303EUNpcnAwtUcMTJcf3E2YkButK4efyDY-GOb7hTZLeejM9JUsC7PhfMAMKq2U46Uc5zojZ9LnmdkkRk4f56owsI-S9pQofn5hIw9ZcBFowAJSGkqfXja4nRREc-i1hnxUI0ROcJZUn5ImMRChee2dhHaOjUxlBwSygNfuAMzY0qx2rOa6_f8TiDHkemV1x0uFou_JH4BTQ45KSVChahsYyssFo56FBoMiT8cch46FZgx26TJVPsU25_Ju7qEfgZPXCA4o6d9zWogLgk6mavsVlIWB7OlW5gdaTIOAkw40kUbql7Zaw.jpg",
       "sourceChannel": null,
       "fromDigest": true,
-      "isRestrictedPreview": false
+      "isRestrictedPreview": false,
+      "themes": [
+        "art"
+      ]
     },
     {
       "id": "post-8960",
@@ -1459,7 +1682,11 @@
       "coverUrl": "https://cdn4.telesco.pe/file/Xg5aFc11CKN-mJ_RRFlJyIXALGEjKF6KlD-F6PkSDG1pWqob3m7K6AzDeHG7dxqqqnr2Vxk9M-dZcfN5tyldqNPYWcBDMO1aZBnsZ-4bvjQ7hD_bKj5nurM0yHjDereu-wP7aMiCytDSxcEbcf3Ocl-Zci7kdyxiRkKX6y5uS5SL6swyIaONbfJh3Yxh5BPYKfqk0E6t7uSjpOurmaiXYyy0F6L96tlVtnVg8VfpOY2q8RPuMy25GLf_DYcNGvsD_I3i_YYKTnsCWA7W1z0zhw_6ptZ0qVqXqp92ZndoG-z-DXoyj7GoIFvjjHWubIP75rXGzxjUsxYOUKdtZuHWhg.jpg",
       "sourceChannel": null,
       "isRestrictedPreview": false,
-      "fromDigest": true
+      "fromDigest": true,
+      "themes": [
+        "party",
+        "games"
+      ]
     },
     {
       "id": "post-8963",
@@ -1470,7 +1697,7 @@
       "timeStart": "19:00",
       "timeEnd": "22:30",
       "timeDisplay": "19:00 – 22:30",
-      "category": "timecafe",
+      "category": "bdsm",
       "status": "active",
       "isFlagship": false,
       "summary": "В этот чудный вечер впервые откроет свои двери Грешный Театр Грешный Театр - это то место, где можно посмотреть на красоту боли, тонкость подчинения и эстетику пут Несколько мастеров по очереди покажут свои представления, пока славная…",
@@ -1480,7 +1707,11 @@
       "coverUrl": "https://cdn4.telesco.pe/file/mSLNPZydOfEiKHLKYdsV9eXODF2RP3BDsk2n4wXuaSVR7LY9M8Q-2O3wcwTT39Uvya26TFxSVztTeQ9lDxj2Kaw9qkZd9YpyZHu_iOMo6ttgHzsAruDiVGDHo-s3Gvk03OPwbTQRvwoqee8CEphBtoeFmr9Md8QIn83iCZ8R_t73t_u2wleCKXIv4LdWjltvpKbyoBdTuN6LGm1qhzX_ru3X46DMfVqq_jwxh8vtBJrxh0ay1U4Cg7CK-l6Sk-w5HAg0vnlV4o8a6VQrDOrKc0SclVqGKT0Gi2x2fNkyBp-NjhU5zUE-YvGGkQ2qzB5Z0czHyj-DTiznzm9K9YzzwA.jpg",
       "sourceChannel": null,
       "isRestrictedPreview": false,
-      "fromDigest": true
+      "fromDigest": true,
+      "themes": [
+        "bdsm",
+        "art"
+      ]
     },
     {
       "id": "post-8936",
@@ -1503,7 +1734,11 @@
       "coverUrl": null,
       "sourceChannel": "bastión",
       "isRestrictedPreview": true,
-      "fromDigest": true
+      "fromDigest": true,
+      "themes": [
+        "party",
+        "gender"
+      ]
     },
     {
       "id": "digest-2026-12-27-санта-сладости-кино",
@@ -1514,7 +1749,7 @@
       "timeStart": "19:00",
       "timeEnd": "22:30",
       "timeDisplay": "19:00 – 22:30",
-      "category": "timecafe",
+      "category": "games",
       "status": "active",
       "isFlagship": false,
       "summary": "Подробности и программа — в оригинальном посте канала.",
@@ -1526,7 +1761,10 @@
       "coverUrl": null,
       "sourceChannel": null,
       "isRestrictedPreview": false,
-      "fromDigest": true
+      "fromDigest": true,
+      "themes": [
+        "games"
+      ]
     },
     {
       "id": "post-8924",
@@ -1549,7 +1787,10 @@
         "Вайб-чек"
       ],
       "isRestrictedPreview": false,
-      "fromDigest": true
+      "fromDigest": true,
+      "themes": [
+        "party"
+      ]
     },
     {
       "id": "post-8916",
@@ -1574,30 +1815,10 @@
       "coverUrl": "https://cdn4.telesco.pe/file/dpqhBKt8-P_aO0kfMZuTzeI5xKKgVfBi0ZwcpPenUypLzzArC6-inbzUFXhAQyB8Gkoo9r4TgPrPWbzTQwmZ2K-Ot3aUDBw3Y6MK4w4yP0l96Va9IofdcA21pFNQZYsI8eEDDhT4THVCNA6lBOilUL6vPyClMD5qxeatn7TrktZfrHIoUizPBUN6jSVS8me4jBfhluyCwdCPHDR0QATJaYYCdGYro0GJHNOyi79BNLwejjmh7y4_UINd1AVB8tn9M1WDjk7DLBR8sjrxXimMv4fj2DjA9GHBk3qAMuAaLtBm31GOl28sV5QZ5GFTsysNdwbJxY7wHozSyA4Um33Q2A.jpg",
       "sourceChannel": "Ольга Щеголева",
       "fromDigest": false,
-      "status": "active"
-    },
-    {
-      "id": "post-8956",
-      "postId": 8956,
-      "postUrl": "https://t.me/sensualcafe/8956",
-      "title": "ЕЖЕДНЕВНЫЙ ПРОРОК",
-      "date": "2027-01-06",
-      "timeStart": "23:30",
-      "timeEnd": "05:30",
-      "timeDisplay": "23:30 – 05:30",
-      "category": "party",
       "status": "active",
-      "isFlagship": false,
-      "summary": "БАЛ, КОТОРЫЙ НЕ ЗАБУДУТ! Эксклюзивно от Криты Сквиртер Пока одни тщательно подбирают наряды, а другие репетируют свои самые очаровательные улыбки, в стенах замка готовится событие, о котором ещё долго будут шептаться в гостиных и на…",
-      "price": "одиночный билет: 5 000 · парный билет: 8 000 · билет «Филч»: 10 000",
-      "managerHandle": "@BodyLanguageedu",
-      "tags": [
-        "Дресс-код",
-        "Ночная"
-      ],
-      "coverUrl": null,
-      "sourceChannel": null,
-      "fromDigest": false
+      "themes": [
+        "party"
+      ]
     },
     {
       "id": "post-8928",
@@ -1616,7 +1837,189 @@
       "timeStart": null,
       "timeEnd": null,
       "timeDisplay": "вечер",
-      "isFlagship": false
+      "isFlagship": false,
+      "themes": [
+        "party"
+      ]
+    }
+  ],
+  "todayIso": "2026-12-21",
+  "themes": [
+    {
+      "id": "party",
+      "label": "Вечеринки",
+      "shortLabel": "Вечеринка",
+      "colorKey": "crimson",
+      "iconKey": "flame",
+      "keywords": [
+        "вечеринк",
+        "kinky night",
+        "pinky night",
+        "бдсм бал",
+        "punk night",
+        "true blood",
+        "новогодняя ночь",
+        "хогвартс",
+        "шалость",
+        "горячая ночь",
+        "поли-вписка",
+        "рагнарек",
+        "рагнарёк",
+        "ночь поцелуев",
+        "dopamine",
+        "кино-ночь",
+        "ночь уютного кино",
+        "чайно-массажная ночь"
+      ]
+    },
+    {
+      "id": "bdsm",
+      "label": "БДСМ и Кинки",
+      "shortLabel": "БДСМ",
+      "colorKey": "ruby",
+      "iconKey": "link",
+      "keywords": [
+        "бдсм",
+        "шибари",
+        "бондаж",
+        "фемдом",
+        "домина",
+        "доминирован",
+        "флагелляц",
+        "футфетиш",
+        "фетиш",
+        "кнут",
+        "грех",
+        "грешн",
+        "kinky",
+        "waxplay",
+        "порк",
+        "подчинен",
+        "электроплей"
+      ]
+    },
+    {
+      "id": "body",
+      "label": "Телеска и Массаж",
+      "shortLabel": "Телеска",
+      "colorKey": "orchid",
+      "iconKey": "sparkles",
+      "keywords": [
+        "массаж",
+        "телесн",
+        "праймал",
+        "тантр",
+        "терапия движением",
+        "сенсориум",
+        "расслаблен",
+        "спарринг",
+        "объяти",
+        "тактильн",
+        "tactile",
+        "чувственн",
+        "лед и шелк",
+        "лёд и шёлк"
+      ]
+    },
+    {
+      "id": "lecture",
+      "label": "Лекции и Психология",
+      "shortLabel": "Лекторий",
+      "colorKey": "amber",
+      "iconKey": "book",
+      "keywords": [
+        "лекци",
+        "сенспросвет",
+        "просвет",
+        "психолог",
+        "проявленность",
+        "полиамори",
+        "swing",
+        "свинг",
+        "долгосрочных отношени",
+        "зависимост",
+        "разрушители мифов",
+        "поддержать себя",
+        "ушли от животных",
+        "сосать или не сосать",
+        "дискусси"
+      ]
+    },
+    {
+      "id": "dating",
+      "label": "Знакомства",
+      "shortLabel": "Знакомства",
+      "colorKey": "coral",
+      "iconKey": "heart",
+      "keywords": [
+        "знакомств",
+        "dating",
+        "дейтинг",
+        "флирт",
+        "свидан",
+        "второго зверя"
+      ]
+    },
+    {
+      "id": "games",
+      "label": "Игры и Чилл",
+      "shortLabel": "Игры и чилл",
+      "colorKey": "bronze",
+      "iconKey": "dice",
+      "keywords": [
+        "бункер",
+        "игротека",
+        "эротическая игра",
+        "игры на желание",
+        "настолк",
+        "hookah",
+        "кальян",
+        "квартирник",
+        "пью пиво",
+        "неловкост",
+        "хвастовств",
+        "свободный вечер",
+        "сладости",
+        "кино",
+        "эрофанты",
+        "клубничка",
+        "сплетни"
+      ]
+    },
+    {
+      "id": "art",
+      "label": "Творчество и Арт",
+      "shortLabel": "Арт",
+      "colorKey": "terracotta",
+      "iconKey": "palette",
+      "keywords": [
+        "фотоарт",
+        "арт-ню",
+        "наброск",
+        "творческ",
+        "обнажени",
+        "рисовани",
+        "театр",
+        "эстетик"
+      ]
+    },
+    {
+      "id": "gender",
+      "label": "Девичники / Мужской клуб",
+      "shortLabel": "Закрытый круг",
+      "colorKey": "plum",
+      "iconKey": "users",
+      "keywords": [
+        "девичник",
+        "для девушек",
+        "пацанов",
+        "бастион",
+        "бастиóн",
+        "bastion",
+        "bastión",
+        "мужской клуб",
+        "женский круг"
+      ]
     }
   ]
 }

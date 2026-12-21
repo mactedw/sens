@@ -7,6 +7,7 @@ import {
   Clock,
   EyeOff,
   Loader2,
+  Palette,
   Pencil,
   Plus,
   RefreshCw,
@@ -14,14 +15,21 @@ import {
   ShieldCheck,
   Sparkles,
   Users,
+  X,
 } from 'lucide-react';
-import type { CalendarEvent, EventCategory, EventsPayload, RulesConfig } from './types';
-import { CATEGORIES, CATEGORY_LIST } from './utils/categories';
+import type { CalendarEvent, EventsPayload, RulesConfig, ThemeConfig } from './types';
+import {
+  DEFAULT_THEMES,
+  eventMatchesTheme,
+  getEventThemeIds,
+  resolveThemeMeta,
+} from './utils/categories';
 import {
   fetchSchedule,
   hideAdminEvent,
   saveAdminEvent,
   saveAdminRules,
+  saveAdminThemes,
   trackEvent,
   triggerChannelSync,
 } from './utils/api';
@@ -30,9 +38,9 @@ import {
   formatHumanDate,
   formatUpdatedAt,
   formatWeekRange,
-  getMondayOfWeek,
   getMoscowTodayIso,
   getWeekDays,
+  parseIsoDate,
 } from './utils/dates';
 import {
   hapticLight,
@@ -46,28 +54,37 @@ import { FALLBACK_RULES, RulesSheet } from './components/RulesSheet';
 import { AdminEventSheet } from './components/AdminEventSheet';
 import { AdminTeamSheet } from './components/AdminTeamSheet';
 import { AdminStatsSheet } from './components/AdminStatsSheet';
+import { AdminThemesSheet } from './components/AdminThemesSheet';
+
+function diffDaysIso(aIso: string, bIso: string): number {
+  const ms = parseIsoDate(aIso).getTime() - parseIsoDate(bIso).getTime();
+  return Math.round(ms / 86_400_000);
+}
 
 export function App() {
   const [payload, setPayload] = useState<EventsPayload | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const todayIso = useMemo(() => getMoscowTodayIso(), []);
-  const currentWeekMonday = useMemo(() => getMondayOfWeek(todayIso), [todayIso]);
+  const localTodayIso = useMemo(() => getMoscowTodayIso(), []);
+  const todayIso = payload?.todayIso || localTodayIso;
 
-  const [weekMonday, setWeekMonday] = useState<string>(currentWeekMonday);
+  // Rolling 7-day window anchored strictly at todayIso (Сегодня + 6 дней вперёд)
+  const [windowStart, setWindowStart] = useState<string>(localTodayIso);
   const [selectedDay, setSelectedDay] = useState<string | null>(null);
-  const [activeCategory, setActiveCategory] = useState<EventCategory | 'all'>('all');
+  const [activeTheme, setActiveTheme] = useState<string>('all');
+  const [showThemeArchive, setShowThemeArchive] = useState(false);
   const [selectedEvent, setSelectedEvent] = useState<CalendarEvent | null>(null);
   const [rulesOpen, setRulesOpen] = useState(false);
 
-  // Admin state (only active when server verifies Telegram admin initData)
+  // Staff / Admin state
   const [adminMode, setAdminMode] = useState(false);
   const [editorOpen, setEditorOpen] = useState(false);
   const [editingEvent, setEditingEvent] = useState<CalendarEvent | null>(null);
   const [teamSheetOpen, setTeamSheetOpen] = useState(false);
   const [teamSheetTab, setTeamSheetTab] = useState<'hidden' | 'admins'>('hidden');
   const [statsOpen, setStatsOpen] = useState(false);
+  const [themesSheetOpen, setThemesSheetOpen] = useState(false);
   const [syncing, setSyncing] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
 
@@ -96,9 +113,21 @@ export function App() {
     trackEvent('app_open');
   }, [reloadSchedule]);
 
+  // Keep windowStart synced if server todayIso differs on initial load
+  useEffect(() => {
+    if (payload?.todayIso && windowStart === localTodayIso && payload.todayIso !== localTodayIso) {
+      setWindowStart(payload.todayIso);
+    }
+  }, [payload?.todayIso, localTodayIso, windowStart]);
+
   const isStaff = Boolean(payload?.isAdmin);
   const userRole = payload?.role ?? (payload?.isAdmin ? 'admin' : null);
   const isFullAdmin = userRole === 'admin';
+  const themes: ThemeConfig[] = useMemo(
+    () => (payload?.themes && payload.themes.length > 0 ? payload.themes : DEFAULT_THEMES),
+    [payload?.themes]
+  );
+
   const allEvents = payload?.events ?? [];
 
   const hiddenEvents = useMemo(
@@ -106,30 +135,34 @@ export function App() {
     [allEvents]
   );
 
-  // Publicly visible events (never show hidden in main calendar feed)
   const events = useMemo(
     () => allEvents.filter((e) => e.status !== 'hidden'),
     [allEvents]
   );
 
-  const isPastWeek = weekMonday < currentWeekMonday;
-  const isCurrentWeek = weekMonday === currentWeekMonday;
+  const isPastWindow = windowStart < todayIso;
+  const isCurrentWindow = windowStart === todayIso;
 
-  const { minWeekMonday, maxWeekMonday } = useMemo(() => {
+  // Step boundaries in exact 7-day multiples from todayIso so < and > always land cleanly back on todayIso
+  const { minWindowStart, maxWindowStart } = useMemo(() => {
     if (events.length === 0) {
       return {
-        minWeekMonday: addDays(currentWeekMonday, -7),
-        maxWeekMonday: addDays(currentWeekMonday, 14),
+        minWindowStart: addDays(todayIso, -7),
+        maxWindowStart: addDays(todayIso, 14),
       };
     }
-    const earliest = getMondayOfWeek(events[0].date);
-    const latest = getMondayOfWeek(events[events.length - 1].date);
+    const earliest = events[0].date;
+    const latest = events[events.length - 1].date;
+    const daysBack = Math.max(7, diffDaysIso(todayIso, earliest));
+    const stepsBack = Math.ceil(daysBack / 7);
+    const daysForward = Math.max(14, diffDaysIso(latest, todayIso));
+    const stepsForward = Math.max(1, Math.floor(daysForward / 7));
+
     return {
-      minWeekMonday: earliest < currentWeekMonday ? earliest : addDays(currentWeekMonday, -7),
-      maxWeekMonday:
-        latest > addDays(currentWeekMonday, 7) ? latest : addDays(currentWeekMonday, 14),
+      minWindowStart: addDays(todayIso, -7 * stepsBack),
+      maxWindowStart: addDays(todayIso, 7 * stepsForward),
     };
-  }, [events, currentWeekMonday]);
+  }, [events, todayIso]);
 
   // Flagship upcoming events (today or future, excluding cancelled)
   const flagshipEvents = useMemo(
@@ -137,31 +170,83 @@ export function App() {
     [events, todayIso]
   );
 
-  const weekDays = useMemo(() => getWeekDays(weekMonday), [weekMonday]);
-  const weekEndIso = useMemo(() => addDays(weekMonday, 6), [weekMonday]);
-
-  const weekEventsAll = useMemo(
-    () => events.filter((e) => e.date >= weekMonday && e.date <= weekEndIso),
-    [events, weekMonday, weekEndIso]
+  // All upcoming events across the entire future schedule (for global theme filter view)
+  const upcomingEventsAll = useMemo(
+    () => events.filter((e) => e.date >= todayIso),
+    [events, todayIso]
   );
 
-  const eventsByDayInWeek = useMemo(() => {
+  const pastEventsAll = useMemo(
+    () => events.filter((e) => e.date < todayIso),
+    [events, todayIso]
+  );
+
+  // Upcoming counts per theme + smart chip order (themes with upcoming > 0 first)
+  const { orderedThemes, upcomingCountByTheme } = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const t of themes) counts.set(t.id, 0);
+    for (const ev of upcomingEventsAll) {
+      for (const tid of getEventThemeIds(ev, themes)) {
+        counts.set(tid, (counts.get(tid) ?? 0) + 1);
+      }
+    }
+    const withUpcoming = themes.filter((t) => (counts.get(t.id) ?? 0) > 0);
+    const withoutUpcoming = themes.filter((t) => (counts.get(t.id) ?? 0) === 0);
+    return {
+      orderedThemes: [...withUpcoming, ...withoutUpcoming],
+      upcomingCountByTheme: counts,
+    };
+  }, [themes, upcomingEventsAll]);
+
+  const windowDays = useMemo(() => getWeekDays(windowStart), [windowStart]);
+  const windowEndIso = useMemo(() => addDays(windowStart, 6), [windowStart]);
+
+  const windowEventsAll = useMemo(
+    () => events.filter((e) => e.date >= windowStart && e.date <= windowEndIso),
+    [events, windowStart, windowEndIso]
+  );
+
+  const eventsByDayInWindow = useMemo(() => {
     const map = new Map<string, CalendarEvent[]>();
-    for (const ev of weekEventsAll) {
+    for (const ev of windowEventsAll) {
       const list = map.get(ev.date) ?? [];
       list.push(ev);
       map.set(ev.date, list);
     }
     return map;
-  }, [weekEventsAll]);
+  }, [windowEventsAll]);
+
+  // Global theme mode: clicking any theme chip shows ALL future events of that theme across all weeks!
+  const isGlobalThemeMode = activeTheme !== 'all';
+
+  const pastMatchingThemeEvents = useMemo(() => {
+    if (!isGlobalThemeMode) return [];
+    return [...pastEventsAll]
+      .filter((e) => eventMatchesTheme(e, activeTheme, themes))
+      .reverse();
+  }, [isGlobalThemeMode, pastEventsAll, activeTheme, themes]);
 
   const visibleEvents = useMemo(() => {
-    return weekEventsAll.filter((e) => {
-      if (selectedDay && e.date !== selectedDay) return false;
-      if (activeCategory !== 'all' && e.category !== activeCategory) return false;
-      return true;
-    });
-  }, [weekEventsAll, selectedDay, activeCategory]);
+    if (isGlobalThemeMode) {
+      if (showThemeArchive) {
+        return pastMatchingThemeEvents;
+      }
+      return upcomingEventsAll.filter((e) => eventMatchesTheme(e, activeTheme, themes));
+    }
+    if (selectedDay) {
+      return windowEventsAll.filter((e) => e.date === selectedDay);
+    }
+    return windowEventsAll;
+  }, [
+    isGlobalThemeMode,
+    showThemeArchive,
+    pastMatchingThemeEvents,
+    upcomingEventsAll,
+    activeTheme,
+    themes,
+    selectedDay,
+    windowEventsAll,
+  ]);
 
   const groupedEvents = useMemo(() => {
     const groups: Array<{ date: string; items: CalendarEvent[] }> = [];
@@ -176,33 +261,43 @@ export function App() {
     return groups;
   }, [visibleEvents]);
 
-  const handleShiftWeek = (deltaWeeks: number) => {
+  const handleShiftWindow = (deltaWeeks: number) => {
     hapticSelection();
-    const next = addDays(weekMonday, deltaWeeks * 7);
-    if (next < currentWeekMonday) {
+    const next = addDays(windowStart, deltaWeeks * 7);
+    if (next < todayIso) {
       trackEvent('past_week');
     }
-    setWeekMonday(next);
+    setWindowStart(next);
     setSelectedDay(null);
+    setActiveTheme('all');
+    setShowThemeArchive(false);
   };
 
   const handleJumpToday = () => {
     hapticLight();
-    setWeekMonday(currentWeekMonday);
+    setWindowStart(todayIso);
     setSelectedDay(null);
+    setActiveTheme('all');
+    setShowThemeArchive(false);
   };
 
   const handleSelectDay = (dayIso: string) => {
     hapticSelection();
+    setActiveTheme('all');
+    setShowThemeArchive(false);
     setSelectedDay((prev) => (prev === dayIso ? null : dayIso));
   };
 
-  const handleSelectCategory = (cat: EventCategory | 'all') => {
+  const handleSelectTheme = (themeId: string) => {
     hapticSelection();
-    if (cat !== 'all') {
-      trackEvent('filter_click', { category: cat });
+    setShowThemeArchive(false);
+    if (themeId === 'all' || activeTheme === themeId) {
+      setActiveTheme('all');
+      return;
     }
-    setActiveCategory(cat);
+    trackEvent('filter_click', { category: themeId });
+    setSelectedDay(null);
+    setActiveTheme(themeId);
   };
 
   const handleOpenEvent = (ev: CalendarEvent) => {
@@ -247,6 +342,22 @@ export function App() {
     showToast('Правила клуба обновлены');
   };
 
+  const handleSaveThemes = async (
+    nextThemes: ThemeConfig[],
+    options?: { reclassify?: boolean }
+  ) => {
+    await saveAdminThemes(nextThemes, options);
+    await reloadSchedule();
+    if (activeTheme !== 'all' && !nextThemes.some((t) => t.id === activeTheme)) {
+      setActiveTheme('all');
+    }
+    showToast(
+      options?.reclassify
+        ? 'Тематики сохранены и афиша переразмечена'
+        : 'Тематики клуба обновлены'
+    );
+  };
+
   const handleManualSync = async () => {
     if (syncing) return;
     hapticLight();
@@ -266,14 +377,17 @@ export function App() {
     }
   };
 
-  const weekStatusLabel = isCurrentWeek
-    ? 'Текущая неделя'
-    : isPastWeek
-      ? 'Архив · прошлая неделя'
-      : 'Будущая неделя';
+  const windowStatusLabel = isCurrentWindow
+    ? 'Ближайшие 7 дней'
+    : isPastWindow
+      ? 'Архив · прошлые дни'
+      : 'Будущие даты';
 
-  const selectedEventIsPastWeek = selectedEvent ? selectedEvent.date < currentWeekMonday : false;
-  const defaultNewDate = selectedDay || (weekMonday >= todayIso ? weekMonday : todayIso);
+  const activeThemeMeta =
+    activeTheme !== 'all' ? resolveThemeMeta(activeTheme, themes) : null;
+
+  const selectedEventIsPastDay = selectedEvent ? selectedEvent.date < todayIso : false;
+  const defaultNewDate = selectedDay || (windowStart >= todayIso ? windowStart : todayIso);
 
   return (
     <div className="app-shell">
@@ -330,7 +444,7 @@ export function App() {
         </div>
       </header>
 
-      {/* Staff Action Bar (Moderator: events + sync + hidden; Full Admin: + Stats + Team) */}
+      {/* Staff Action Bar (Moderator: events + sync + hidden; Full Admin: + Themes + Stats + Team) */}
       {isStaff && adminMode && (
         <section
           className={`admin-bar ${isFullAdmin ? 'is-full-admin' : 'is-moderator'}`}
@@ -361,6 +475,19 @@ export function App() {
             <EyeOff size={14} />
             Скрытые ({hiddenEvents.length})
           </button>
+
+          {isFullAdmin && (
+            <button
+              className="admin-bar-btn"
+              onClick={() => {
+                hapticLight();
+                setThemesSheetOpen(true);
+              }}
+            >
+              <Palette size={14} />
+              Тематики
+            </button>
+          )}
 
           {isFullAdmin && (
             <button
@@ -402,64 +529,70 @@ export function App() {
           </div>
 
           <div className="flagship-track">
-            {flagshipEvents.map((ev) => (
-              <button
-                key={ev.id}
-                className="flagship-card"
-                onClick={() => handleOpenEvent(ev)}
-              >
-                <div className="flagship-bg">
-                  <EventCover
-                    coverUrl={ev.coverUrl}
-                    category={ev.category}
-                    alt={ev.title}
-                    iconSize={30}
-                  />
-                </div>
-                <div className="flagship-scrim" />
+            {flagshipEvents.map((ev) => {
+              const primaryTid = getEventThemeIds(ev, themes)[0];
+              return (
+                <button
+                  key={ev.id}
+                  className="flagship-card"
+                  onClick={() => handleOpenEvent(ev)}
+                >
+                  <div className="flagship-bg">
+                    <EventCover
+                      coverUrl={ev.coverUrl}
+                      postUrl={ev.postUrl}
+                      isRestrictedPreview={ev.isRestrictedPreview}
+                      themeId={primaryTid}
+                      themes={themes}
+                      alt={ev.title}
+                      iconSize={30}
+                    />
+                  </div>
+                  <div className="flagship-scrim" />
 
-                <div className="flagship-top">
-                  <span className="flagship-date-pill">
-                    {formatHumanDate(ev.date, false)}
-                  </span>
-                  <span className="flagship-time-pill">
-                    {ev.status === 'sold_out'
-                      ? 'Мест нет'
-                      : ev.status === 'coming_soon'
-                        ? 'Скоро'
-                        : ev.timeStart || ev.timeDisplay}
-                  </span>
-                </div>
+                  <div className="flagship-top">
+                    <span className="flagship-date-pill">
+                      {formatHumanDate(ev.date, false)}
+                    </span>
+                    <span className="flagship-time-pill">
+                      {ev.status === 'sold_out'
+                        ? 'Мест нет'
+                        : ev.status === 'coming_soon'
+                          ? 'Скоро'
+                          : ev.timeStart || ev.timeDisplay}
+                    </span>
+                  </div>
 
-                <div className="flagship-bottom">
-                  <h3 className="flagship-title">{ev.title}</h3>
-                  <div className="flagship-price">{ev.price}</div>
-                </div>
-              </button>
-            ))}
+                  <div className="flagship-bottom">
+                    <h3 className="flagship-title">{ev.title}</h3>
+                    <div className="flagship-price">{ev.price}</div>
+                  </div>
+                </button>
+              );
+            })}
           </div>
         </section>
       )}
 
-      {/* Week Navigator & Mon-Sun Day Strip */}
-      <section className="week-panel" aria-label="Календарь по неделям">
+      {/* Rolling 7-Day Navigator anchored at Today */}
+      <section className="week-panel" aria-label="Календарь от текущего дня">
         <div className="week-nav-row">
           <button
             className="week-arrow"
-            onClick={() => handleShiftWeek(-1)}
-            disabled={weekMonday <= minWeekMonday}
-            aria-label="Предыдущая неделя"
+            onClick={() => handleShiftWindow(-1)}
+            disabled={windowStart <= minWindowStart}
+            aria-label="Предыдущие 7 дней"
           >
             <ChevronLeft size={18} />
           </button>
 
           <div className="week-center">
-            <div className="week-range-label">{formatWeekRange(weekMonday)}</div>
+            <div className="week-range-label">{formatWeekRange(windowStart)}</div>
             <div className="week-status-row">
-              <span className={`week-badge ${isPastWeek ? 'archive' : ''}`}>
-                {weekStatusLabel}
+              <span className={`week-badge ${isPastWindow ? 'archive' : ''}`}>
+                {windowStatusLabel}
               </span>
-              {!isCurrentWeek && (
+              {!isCurrentWindow && (
                 <button className="today-jump-btn" onClick={handleJumpToday}>
                   Сегодня
                 </button>
@@ -469,20 +602,22 @@ export function App() {
 
           <button
             className="week-arrow"
-            onClick={() => handleShiftWeek(1)}
-            disabled={weekMonday >= maxWeekMonday}
-            aria-label="Следующая неделя"
+            onClick={() => handleShiftWindow(1)}
+            disabled={windowStart >= maxWindowStart}
+            aria-label="Следующие 7 дней"
           >
             <ChevronRight size={18} />
           </button>
         </div>
 
         <div className="day-strip">
-          {weekDays.map((day) => {
-            const dayEvents = eventsByDayInWeek.get(day.iso) ?? [];
-            const isSelected = selectedDay === day.iso;
+          {windowDays.map((day) => {
+            const dayEvents = eventsByDayInWindow.get(day.iso) ?? [];
+            const isSelected = !isGlobalThemeMode && selectedDay === day.iso;
             const isToday = day.iso === todayIso;
-            const uniqueCats = [...new Set(dayEvents.map((e) => e.category))].slice(0, 3);
+            const uniqueThemes = [
+              ...new Set(dayEvents.flatMap((e) => getEventThemeIds(e, themes))),
+            ].slice(0, 3);
 
             return (
               <button
@@ -498,14 +633,14 @@ export function App() {
                 onClick={() => handleSelectDay(day.iso)}
                 aria-pressed={isSelected}
               >
-                <span className="day-weekday">{day.weekdayShort}</span>
+                <span className="day-weekday">{isToday ? 'Сег' : day.weekdayShort}</span>
                 <span className="day-num">{day.dayNum}</span>
                 <span className="day-dots">
-                  {uniqueCats.map((cat) => (
+                  {uniqueThemes.map((tid) => (
                     <span
-                      key={cat}
+                      key={tid}
                       className="day-dot"
-                      style={{ background: (CATEGORIES[cat] ?? CATEGORIES.timecafe).color }}
+                      style={{ background: resolveThemeMeta(tid, themes).color }}
                     />
                   ))}
                 </span>
@@ -515,62 +650,91 @@ export function App() {
         </div>
       </section>
 
-      {/* Format Filter Chips */}
-      <div className="filter-row" role="tablist" aria-label="Фильтр по форматам">
+      {/* Themes Filter Chips (clicking a theme lists ALL upcoming events of that theme!) */}
+      <div className="filter-row" role="tablist" aria-label="Фильтр по тематикам">
         <button
-          className={`filter-chip ${activeCategory === 'all' ? 'active' : ''}`}
-          onClick={() => handleSelectCategory('all')}
+          className={`filter-chip ${activeTheme === 'all' ? 'active' : ''}`}
+          onClick={() => handleSelectTheme('all')}
           role="tab"
-          aria-selected={activeCategory === 'all'}
+          aria-selected={activeTheme === 'all'}
         >
-          Все ({weekEventsAll.length})
+          7 дней ({windowEventsAll.length})
         </button>
 
-        {CATEGORY_LIST.map((cat) => {
-          const count = weekEventsAll.filter((e) => e.category === cat.id).length;
+        {orderedThemes.map((t) => {
+          const meta = resolveThemeMeta(t.id, themes);
+          const count = upcomingCountByTheme.get(t.id) ?? 0;
+          const isSelected = activeTheme === t.id;
           return (
             <button
-              key={cat.id}
-              className={`filter-chip ${activeCategory === cat.id ? 'active' : ''}`}
-              onClick={() => handleSelectCategory(cat.id)}
+              key={t.id}
+              className={[
+                'filter-chip',
+                isSelected ? 'active' : '',
+                count === 0 && !isSelected ? 'muted-chip' : '',
+              ]
+                .filter(Boolean)
+                .join(' ')}
+              onClick={() => handleSelectTheme(t.id)}
               role="tab"
-              aria-selected={activeCategory === cat.id}
+              aria-selected={isSelected}
             >
-              <span className="chip-dot" style={{ background: cat.color }} />
-              {cat.label}
+              <span className="chip-dot" style={{ background: meta.color }} />
+              {meta.label}
               {count > 0 ? ` · ${count}` : ''}
             </button>
           );
         })}
       </div>
 
-      {/* Selected Day vs Full Week Toolbar */}
+      {/* View Mode Toolbar */}
       <div className="list-toolbar">
         <span className="list-heading">
-          {selectedDay
-            ? formatHumanDate(selectedDay, true)
-            : `События недели (${visibleEvents.length})`}
+          {isGlobalThemeMode && activeThemeMeta
+            ? showThemeArchive
+              ? `Архив · ${activeThemeMeta.label} (${visibleEvents.length})`
+              : `Все будущие · ${activeThemeMeta.label} (${visibleEvents.length})`
+            : selectedDay
+              ? formatHumanDate(selectedDay, true)
+              : isCurrentWindow
+                ? `Ближайшие 7 дней (${visibleEvents.length})`
+                : `События (${visibleEvents.length})`}
         </span>
-        {selectedDay && (
+
+        {isGlobalThemeMode ? (
           <button
             className="show-all-week-btn"
             onClick={() => {
               hapticSelection();
-              setSelectedDay(null);
+              setActiveTheme('all');
+              setShowThemeArchive(false);
             }}
           >
-            Показать всю неделю
+            <X size={12} style={{ verticalAlign: '-2px', marginRight: 3 }} />
+            К 7 дням
           </button>
+        ) : (
+          selectedDay && (
+            <button
+              className="show-all-week-btn"
+              onClick={() => {
+                hapticSelection();
+                setSelectedDay(null);
+              }}
+            >
+              Показать все 7 дней
+            </button>
+          )
         )}
       </div>
 
-      {/* Archive notice for past weeks (text-only mode) */}
-      {isPastWeek && (
+      {/* Archive notice for past windows or theme archive (text-only mode) */}
+      {(isPastWindow && !isGlobalThemeMode) || (isGlobalThemeMode && showThemeArchive) ? (
         <div className="archive-notice">
           <Archive size={15} color="#e5be84" style={{ flexShrink: 0 }} />
-          <span>Прошлая неделя — текстовый архив без обложек, чтобы оценить форматы клуба.</span>
+          <span>Прошедшие дни — текстовый архив без обложек, чтобы оценить форматы клуба.</span>
         </div>
-      )}
+      ) : null}
 
       {/* Main Event Feed */}
       {loading ? (
@@ -585,122 +749,189 @@ export function App() {
         </div>
       ) : groupedEvents.length === 0 ? (
         <div className="empty-state">
-          <h3>Событий не найдено</h3>
+          <h3>
+            {isGlobalThemeMode && activeThemeMeta
+              ? `Пока нет будущих анонсов «${activeThemeMeta.shortLabel}»`
+              : 'Событий не найдено'}
+          </h3>
           <p>
-            {selectedDay || activeCategory !== 'all'
-              ? 'На выбранный день или фильтр нет мероприятий. Попробуйте сбросить фильтр или посмотреть всю неделю.'
-              : 'Расписание на эту неделю ещё не опубликовано в канале — обычно дайджест выходит в воскресенье вечером.'}
+            {isGlobalThemeMode
+              ? 'На ближайшие даты анонсы этой тематики ещё не вышли в канале.'
+              : selectedDay
+                ? 'На выбранный день пока нет опубликованных мероприятий.'
+                : 'Расписание на эти даты ещё не опубликовано в канале — обычно дайджест выходит в воскресенье вечером.'}
           </p>
-          {(selectedDay || activeCategory !== 'all') && (
-            <button
-              className="empty-btn"
-              onClick={() => {
-                hapticSelection();
-                setSelectedDay(null);
-                setActiveCategory('all');
-              }}
-            >
-              Показать все события недели
-            </button>
-          )}
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, justifyContent: 'center' }}>
+            {isGlobalThemeMode && !showThemeArchive && pastMatchingThemeEvents.length > 0 && (
+              <button
+                className="empty-btn"
+                onClick={() => {
+                  hapticSelection();
+                  setShowThemeArchive(true);
+                }}
+              >
+                Посмотреть прошедшие ({pastMatchingThemeEvents.length})
+              </button>
+            )}
+            {(selectedDay || isGlobalThemeMode) && (
+              <button
+                className="empty-btn"
+                onClick={() => {
+                  hapticSelection();
+                  setSelectedDay(null);
+                  setActiveTheme('all');
+                  setShowThemeArchive(false);
+                }}
+              >
+                Вернуться к ближайшим 7 дням
+              </button>
+            )}
+          </div>
         </div>
       ) : (
-        <div className="events-list">
-          {groupedEvents.map((group) => {
-            const isTodayGroup = group.date === todayIso;
-            return (
-              <div key={group.date} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                {!selectedDay && (
-                  <div className={`day-group-label ${isTodayGroup ? 'is-today' : ''}`}>
-                    <span>{formatHumanDate(group.date, true)}</span>
-                    {isTodayGroup && <span>· Сегодня</span>}
-                  </div>
-                )}
+        <>
+          <div className="events-list">
+            {groupedEvents.map((group) => {
+              const isTodayGroup = group.date === todayIso;
+              return (
+                <div key={group.date} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                  {!selectedDay && (
+                    <div className={`day-group-label ${isTodayGroup ? 'is-today' : ''}`}>
+                      <span>{formatHumanDate(group.date, true)}</span>
+                      {isTodayGroup && <span>· Сегодня</span>}
+                    </div>
+                  )}
 
-                {group.items.map((ev) => {
-                  const cat = CATEGORIES[ev.category] ?? CATEGORIES.timecafe;
-                  const status = ev.status || 'active';
-                  const isCancelled = status === 'cancelled';
-                  const showThumb = !isPastWeek;
+                  {group.items.map((ev) => {
+                    const evThemeIds = getEventThemeIds(ev, themes);
+                    const primaryThemeId = evThemeIds[0];
+                    const status = ev.status || 'active';
+                    const isCancelled = status === 'cancelled';
+                    const evIsPast = ev.date < todayIso;
+                    const showThumb = !evIsPast;
 
-                  return (
-                    <div
-                      key={ev.id}
-                      className={`event-card-wrap ${isCancelled ? 'is-cancelled' : ''}`}
-                    >
-                      <button
-                        className={`event-card ${isPastWeek ? 'past-card' : ''}`}
-                        onClick={() => handleOpenEvent(ev)}
+                    return (
+                      <div
+                        key={ev.id}
+                        className={`event-card-wrap ${isCancelled ? 'is-cancelled' : ''}`}
                       >
-                        {showThumb && (
-                          <div className="event-thumb">
-                            <EventCover
-                              coverUrl={ev.coverUrl}
-                              category={ev.category}
-                              alt={ev.title}
-                              iconSize={22}
-                            />
-                          </div>
-                        )}
+                        <button
+                          className={`event-card ${evIsPast ? 'past-card' : ''}`}
+                          onClick={() => handleOpenEvent(ev)}
+                        >
+                          {showThumb && (
+                            <div className="event-thumb">
+                              <EventCover
+                                coverUrl={ev.coverUrl}
+                                postUrl={ev.postUrl}
+                                isRestrictedPreview={ev.isRestrictedPreview}
+                                themeId={primaryThemeId}
+                                themes={themes}
+                                alt={ev.title}
+                                iconSize={22}
+                              />
+                            </div>
+                          )}
 
-                        <div className="event-body">
-                          <div>
-                            <div className="event-meta-top">
-                              <span className="event-time">
-                                <Clock size={12} />
-                                {ev.timeDisplay}
-                              </span>
-                              <span
-                                className="category-pill"
-                                style={{ color: cat.color, background: cat.softBg }}
+                          <div className="event-body">
+                            <div>
+                              <div className="event-meta-top">
+                                <span className="event-time">
+                                  <Clock size={12} />
+                                  {ev.timeDisplay}
+                                </span>
+                                {evThemeIds.slice(0, 2).map((tid) => {
+                                  const meta = resolveThemeMeta(tid, themes);
+                                  return (
+                                    <span
+                                      key={tid}
+                                      className="category-pill"
+                                      style={{ color: meta.color, background: meta.softBg }}
+                                    >
+                                      {meta.shortLabel}
+                                    </span>
+                                  );
+                                })}
+                                {evThemeIds.length > 2 && (
+                                  <span className="status-pill coming-soon">
+                                    +{evThemeIds.length - 2}
+                                  </span>
+                                )}
+                                {status === 'coming_soon' && (
+                                  <span className="status-pill coming-soon">Анонс скоро</span>
+                                )}
+                                {status === 'sold_out' && (
+                                  <span className="status-pill sold-out">Мест нет</span>
+                                )}
+                                {status === 'cancelled' && (
+                                  <span className="status-pill cancelled">Отменено</span>
+                                )}
+                              </div>
+
+                              <h3
+                                className={`event-title ${isCancelled ? 'is-cancelled-title' : ''}`}
                               >
-                                {cat.shortLabel}
-                              </span>
-                              {status === 'coming_soon' && (
-                                <span className="status-pill coming-soon">Анонс скоро</span>
-                              )}
-                              {status === 'sold_out' && (
-                                <span className="status-pill sold-out">Мест нет</span>
-                              )}
-                              {status === 'cancelled' && (
-                                <span className="status-pill cancelled">Отменено</span>
+                                {ev.title}
+                              </h3>
+                              {evIsPast && (
+                                <p className="event-summary-mini">{ev.summary}</p>
                               )}
                             </div>
 
-                            <h3 className={`event-title ${isCancelled ? 'is-cancelled-title' : ''}`}>
-                              {ev.title}
-                            </h3>
-                            {isPastWeek && (
-                              <p className="event-summary-mini">{ev.summary}</p>
-                            )}
+                            <div className="event-meta-bottom">
+                              <span className="event-price-inline">{ev.price}</span>
+                              <span className="event-manager-inline">{ev.managerHandle}</span>
+                            </div>
                           </div>
-
-                          <div className="event-meta-bottom">
-                            <span className="event-price-inline">{ev.price}</span>
-                            <span className="event-manager-inline">{ev.managerHandle}</span>
-                          </div>
-                        </div>
-                      </button>
-
-                      {isStaff && adminMode && (
-                        <button
-                          className="card-admin-edit-btn"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleOpenEdit(ev);
-                          }}
-                          aria-label={`Редактировать ${ev.title}`}
-                        >
-                          <Pencil size={14} />
                         </button>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            );
-          })}
-        </div>
+
+                        {isStaff && adminMode && (
+                          <button
+                            className="card-admin-edit-btn"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleOpenEdit(ev);
+                            }}
+                            aria-label={`Редактировать ${ev.title}`}
+                          >
+                            <Pencil size={14} />
+                          </button>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Toggle between upcoming & archive inside a selected theme */}
+          {isGlobalThemeMode && (
+            <div style={{ display: 'flex', justifyContent: 'center', marginTop: 14 }}>
+              {!showThemeArchive && pastMatchingThemeEvents.length > 0 ? (
+                <button
+                  className="show-all-week-btn"
+                  onClick={() => {
+                    hapticSelection();
+                    setShowThemeArchive(true);
+                  }}
+                >
+                  Показать прошедшие по этой теме ({pastMatchingThemeEvents.length})
+                </button>
+              ) : showThemeArchive ? (
+                <button
+                  className="show-all-week-btn"
+                  onClick={() => {
+                    hapticSelection();
+                    setShowThemeArchive(false);
+                  }}
+                >
+                  ← Вернуться к будущим событиям темы
+                </button>
+              ) : null}
+            </div>
+          )}
+        </>
       )}
 
       {/* Footer with subtle @Mactedwell attribution */}
@@ -727,7 +958,8 @@ export function App() {
       {/* Event Detail Bottom Sheet */}
       <EventDetailSheet
         event={selectedEvent}
-        isPastWeek={selectedEventIsPastWeek}
+        themes={themes}
+        isPastDay={selectedEventIsPastDay}
         adminMode={isStaff && adminMode}
         onEdit={handleOpenEdit}
         onClose={() => setSelectedEvent(null)}
@@ -747,8 +979,9 @@ export function App() {
         <AdminEventSheet
           open={editorOpen}
           initialEvent={editingEvent}
+          themes={themes}
           defaultDate={defaultNewDate}
-          currentWeekStart={currentWeekMonday}
+          todayIso={todayIso}
           onClose={() => setEditorOpen(false)}
           onSave={handleSaveEvent}
           onHide={handleHideEvent}
@@ -768,9 +1001,23 @@ export function App() {
         />
       )}
 
+      {/* Theme Constructor Sheet (ONLY for full admins!) */}
+      {isFullAdmin && (
+        <AdminThemesSheet
+          open={themesSheetOpen}
+          themes={themes}
+          onSaveThemes={handleSaveThemes}
+          onClose={() => setThemesSheetOpen(false)}
+        />
+      )}
+
       {/* Analytics Dashboard Sheet (ONLY for full admins!) */}
       {isFullAdmin && (
-        <AdminStatsSheet open={statsOpen} onClose={() => setStatsOpen(false)} />
+        <AdminStatsSheet
+          open={statsOpen}
+          themes={themes}
+          onClose={() => setStatsOpen(false)}
+        />
       )}
     </div>
   );

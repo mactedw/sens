@@ -467,6 +467,10 @@ button {
   border-color: var(--border-strong);
 }
 
+.filter-chip.muted-chip {
+  opacity: 0.52;
+}
+
 .chip-dot {
   width: 7px;
   height: 7px;
@@ -1761,6 +1765,79 @@ button {
   text-align: right;
   font-weight: 700;
   color: var(--text);
+}
+
+/* Theme Constructor Swatches & Icons */
+.theme-swatch-badge {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+}
+
+.theme-color-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.theme-color-swatch {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 11px;
+  border: 1px solid var(--border);
+  text-align: left;
+  transition: border-color 0.15s ease, transform 0.12s ease;
+}
+
+.theme-color-swatch.active {
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16);
+}
+
+.swatch-dot {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+}
+
+.swatch-name {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.theme-icon-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.theme-icon-cell {
+  height: 40px;
+  border-radius: 11px;
+  background: rgba(255, 244, 240, 0.04);
+  border: 1px solid var(--border);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.theme-icon-cell.active {
+  background: rgba(229, 190, 132, 0.14);
+  border-color: rgba(229, 190, 132, 0.45);
 }
 
 /* Toast */

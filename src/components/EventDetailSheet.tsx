@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Calendar,
   Clock,
@@ -9,8 +9,13 @@ import {
   UserCheck,
   X,
 } from 'lucide-react';
-import type { CalendarEvent } from '../types';
-import { CATEGORIES } from '../utils/categories';
+import type { CalendarEvent, ThemeConfig } from '../types';
+import {
+  DEFAULT_THEMES,
+  extractTelegramPostRef,
+  getEventThemeIds,
+  resolveThemeMeta,
+} from '../utils/categories';
 import { formatHumanDate } from '../utils/dates';
 import { buildBookingUrl, getTelegramWebApp, openTelegramUrl } from '../utils/telegram';
 import { trackEventBeforeRedirect } from '../utils/api';
@@ -18,7 +23,8 @@ import { EventCover } from './EventCover';
 
 interface EventDetailSheetProps {
   event: CalendarEvent | null;
-  isPastWeek: boolean;
+  themes?: ThemeConfig[];
+  isPastDay: boolean;
   adminMode?: boolean;
   onEdit?: (ev: CalendarEvent) => void;
   onClose: () => void;
@@ -26,11 +32,18 @@ interface EventDetailSheetProps {
 
 export function EventDetailSheet({
   event,
-  isPastWeek,
+  themes = DEFAULT_THEMES,
+  isPastDay,
   adminMode = false,
   onEdit,
   onClose,
 }: EventDetailSheetProps) {
+  const [heroHidden, setHeroHidden] = useState(false);
+
+  useEffect(() => {
+    setHeroHidden(false);
+  }, [event?.id, event?.coverUrl, event?.postUrl]);
+
   useEffect(() => {
     if (!event) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -55,7 +68,8 @@ export function EventDetailSheet({
 
   if (!event) return null;
 
-  const cat = CATEGORIES[event.category] ?? CATEGORIES.timecafe;
+  const themeIds = getEventThemeIds(event, themes);
+  const primaryThemeId = themeIds[0];
   const status = event.status || 'active';
   const dateLabel = formatHumanDate(event.date, true);
 
@@ -70,6 +84,10 @@ export function EventDetailSheet({
       )}`
     : buildBookingUrl(event.managerHandle, event.title, dateLabel);
 
+  const hasPotentialCover =
+    Boolean(event.coverUrl) ||
+    (!event.isRestrictedPreview && Boolean(extractTelegramPostRef(event.postUrl)));
+
   return (
     <div className="sheet-backdrop" onClick={onClose} role="dialog" aria-modal="true">
       <div className="sheet-panel" onClick={(e) => e.stopPropagation()}>
@@ -78,26 +96,41 @@ export function EventDetailSheet({
           <X size={18} />
         </button>
 
-        {/* Past weeks stay strictly text-only (no hero cover rendered) */}
-        {!isPastWeek && event.coverUrl && (
+        {/* Past days stay strictly text-only; text-only posts collapse hero cleanly */}
+        {!isPastDay && hasPotentialCover && !heroHidden && (
           <div className="sheet-hero">
-            <EventCover coverUrl={event.coverUrl} category={event.category} alt={event.title} iconSize={36} />
+            <EventCover
+              coverUrl={event.coverUrl}
+              postUrl={event.postUrl}
+              isRestrictedPreview={event.isRestrictedPreview}
+              themeId={primaryThemeId}
+              themes={themes}
+              alt={event.title}
+              iconSize={36}
+              onAllFailed={() => setHeroHidden(true)}
+            />
             <div className="sheet-hero-scrim" />
           </div>
         )}
 
         <div className="sheet-pills">
-          <span
-            className="category-pill"
-            style={{ color: cat.color, background: cat.softBg }}
-          >
-            {cat.shortLabel}
-          </span>
+          {themeIds.map((tid) => {
+            const meta = resolveThemeMeta(tid, themes);
+            return (
+              <span
+                key={tid}
+                className="category-pill"
+                style={{ color: meta.color, background: meta.softBg }}
+              >
+                {meta.shortLabel}
+              </span>
+            );
+          })}
           {isComingSoon && <span className="status-pill coming-soon">Анонс скоро</span>}
           {isSoldOut && <span className="status-pill sold-out">Мест нет</span>}
           {isCancelled && <span className="status-pill cancelled">Отменено</span>}
           {event.sourceChannel && <span className="sheet-tag">{event.sourceChannel}</span>}
-          {isPastWeek && <span className="sheet-tag">Архив · прошло</span>}
+          {isPastDay && <span className="sheet-tag">Архив · прошло</span>}
         </div>
 
         <h2 className={`sheet-title ${isCancelled ? 'is-cancelled-title' : ''}`}>{event.title}</h2>
@@ -142,7 +175,7 @@ export function EventDetailSheet({
         )}
 
         <div className="sheet-actions">
-          {!isPastWeek && !isCancelled && (
+          {!isPastDay && !isCancelled && (
             <button
               className="btn-primary"
               onClick={async () => {
@@ -167,7 +200,7 @@ export function EventDetailSheet({
 
           {event.postUrl && (
             <button
-              className={isPastWeek || isCancelled ? 'btn-primary' : 'btn-secondary'}
+              className={isPastDay || isCancelled ? 'btn-primary' : 'btn-secondary'}
               onClick={async () => {
                 await trackEventBeforeRedirect('event_post', { eventId: event.id });
                 openTelegramUrl(event.postUrl!);
@@ -178,7 +211,7 @@ export function EventDetailSheet({
             </button>
           )}
 
-          {isPastWeek && (
+          {isPastDay && (
             <button
               className="btn-secondary"
               onClick={() => openTelegramUrl(`https://t.me/${cleanHandle}`)}

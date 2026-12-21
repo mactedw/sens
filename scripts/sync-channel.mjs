@@ -19,6 +19,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as cheerio from 'cheerio';
+import { DEFAULT_THEMES, classifyEventThemes } from './themes-presets.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = path.resolve(__dirname, '..');
@@ -146,9 +147,16 @@ export function isTombstoned(tombstones, { postId, date, title }) {
   return false;
 }
 
-const VALID_CATS = new Set(['party', 'timecafe', 'practice', 'dating']);
+export function enforceCoverRules(
+  events,
+  cutoffDateIso,
+  themesList = DEFAULT_THEMES,
+  forceReclassify = false
+) {
+  const activeThemes =
+    Array.isArray(themesList) && themesList.length > 0 ? themesList : DEFAULT_THEMES;
+  const validThemeIds = new Set(activeThemes.map((t) => t.id));
 
-export function enforceCoverRules(events, currentWeekStart) {
   return events.map((e) => {
     const validCover =
       typeof e.coverUrl === 'string' &&
@@ -157,28 +165,53 @@ export function enforceCoverRules(events, currentWeekStart) {
         e.coverUrl.startsWith('data:image/'))
         ? e.coverUrl
         : null;
-    const safeCategory = VALID_CATS.has(e.category)
-      ? e.category
-      : classifyCategory(e.title || '', e.summary || '', 'evening');
+
+    let safeTitle = cleanTitle(e.title || '');
+    if (!safeTitle && e.summary) {
+      safeTitle = cleanTitle(String(e.summary).split(/[.!?\n]/)[0].slice(0, 64)) || 'Событие SensCafe';
+    }
+
+    let resolvedThemes = [];
+    if (Array.isArray(e.themes) && (!forceReclassify || e.themesLocked || e.editedByAdmin)) {
+      resolvedThemes = e.themes.filter((id) => validThemeIds.has(id)).slice(0, 3);
+    }
+    if (resolvedThemes.length === 0) {
+      resolvedThemes = classifyEventThemes(
+        {
+          title: safeTitle,
+          text: e.summary || '',
+          tags: e.tags || [],
+          sourceChannel: e.sourceChannel || '',
+          timeStart: e.timeStart || '',
+        },
+        activeThemes
+      );
+    }
+
+    const primaryTheme = resolvedThemes[0] || activeThemes[0]?.id || 'party';
+
     return {
       ...e,
-      category: safeCategory,
+      title: safeTitle || e.title || 'Событие SensCafe',
+      themes: resolvedThemes,
+      category: primaryTheme,
       status: e.status || 'active',
       isFlagship: Boolean(e.isFlagship),
       tags: Array.isArray(e.tags) ? e.tags : [],
       price: e.price || 'Уточняйте при записи',
       managerHandle: e.managerHandle || '@senscafe',
-      timeDisplay: e.timeDisplay || (e.timeStart && e.timeEnd ? `${e.timeStart} – ${e.timeEnd}` : 'вечер'),
+      timeDisplay:
+        e.timeDisplay || (e.timeStart && e.timeEnd ? `${e.timeStart} – ${e.timeEnd}` : 'вечер'),
       summary: e.summary || 'Подробности и программа — в оригинальном посте канала.',
-      coverUrl: e.date < currentWeekStart ? null : validCover,
+      coverUrl: e.date < cutoffDateIso ? null : validCover,
     };
   });
 }
 
 function cleanEmojiJunk(str) {
   return (str || '')
-    .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0E}\u{FE0F}]/gu, ' ')
-    .replace(/[▪️▫️➖〰️•◆◇★☆]+/g, ' ')
+    .replace(/[\u{1F100}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0E}\u{FE0F}\u{200D}\u{20E3}]/gu, ' ')
+    .replace(/[▪️▫️➖〰️•◆◇★☆⭐]+/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
 }
@@ -241,12 +274,26 @@ export function parseChannelHtml(html) {
     const $textEl = $m.find('.tgme_widget_message_text').first();
     const { rawText, lines, links } = extractMessageTextAndLinks($, $textEl);
 
-    // STRICTLY AT MOST 1 COVER IMAGE (first photo wrap only)
+    // STRICTLY AT MOST 1 COVER IMAGE (first photo or video poster only — never channel avatar)
     let coverUrl = null;
-    const firstPhotoStyle = $m.find('.tgme_widget_message_photo_wrap').first().attr('style') || '';
-    const photoMatch = firstPhotoStyle.match(/url\(['"]?(https?:\/\/[^'")]+)['"]?\)/i);
-    if (photoMatch) {
-      coverUrl = photoMatch[1];
+    const mediaSelectors = [
+      '.tgme_widget_message_photo_wrap',
+      '.tgme_widget_message_video_thumb',
+      'i.tgme_widget_message_video_thumb',
+      '.tgme_widget_message_roundvideo_thumb',
+      '.link_preview_image',
+    ];
+    for (const sel of mediaSelectors) {
+      const style = $m.find(sel).first().attr('style') || '';
+      const photoMatch = style.match(/url\(['"]?(https?:\/\/[^'")]+)['"]?\)/i);
+      if (photoMatch) {
+        coverUrl = photoMatch[1];
+        break;
+      }
+    }
+    if (!coverUrl) {
+      const poster = $m.find('video[poster]').first().attr('poster') || '';
+      if (poster.startsWith('http')) coverUrl = poster;
     }
 
     const isRestricted =
@@ -488,8 +535,8 @@ function attachDigestLink(item, text, linkByTitle) {
 
 function cleanTitle(raw) {
   let t = (raw || '')
-    .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0E}\u{FE0F}]/gu, '')
-    .replace(/[▪️▫️➖〰️]+/g, ' ')
+    .replace(/[\u{1F100}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0E}\u{FE0F}\u{200D}\u{20E3}]/gu, '')
+    .replace(/[▪️▫️➖〰️⭐★☆]+/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
   if (!t) return '';
@@ -722,7 +769,7 @@ function isNonEventOrNoisePost(msg) {
   // Pure reminders / promos / dress-code / chat launches / weekend roundups / teasers
   const firstClean = cleanEmojiJunk(msg.lines[0] || '');
   if (
-    /^(напоминалка|уже завтра|чатик|дресс-код на|тематические выходные|жаркие выходные|жаркая суббота|анонс мероприятий|каждую пятницу|воскресные делишки|целовать фореста|целоваться и пиздиться|а можно без костюма|мур мяу|приветствую вас|а ты когда-нибудь)/i.test(
+    /^(напоминалка|уже завтра|чатик|дресс-код на|тематические выходные|жаркие выходные|жаркая суббота|анонс мероприятий|каждую пятницу|воскресные делишки|целовать фореста|целоваться и пиздиться|а можно без костюма|мур мяу|приветствую вас|а ты когда-нибудь|ежедневный пророк)/i.test(
       firstClean
     )
   ) {
@@ -757,6 +804,7 @@ export function buildEventsDataset({
   messages,
   existingEvents = [],
   tombstones = [],
+  themes = DEFAULT_THEMES,
   overridesConfig = {},
   now = new Date(),
 }) {
@@ -785,6 +833,10 @@ export function buildEventsDataset({
     }
   }
 
+  const isPlaceholderPrice = (p) => !p || p === 'Уточняйте при записи';
+  const isPlaceholderSummary = (s) =>
+    !s || s.startsWith('Подробности и программа') || s.startsWith('Подробности и полная программа');
+
   const mergeIncomingEvent = (key, incoming) => {
     const prev = eventsByKey.get(key);
     if (!prev) {
@@ -799,11 +851,13 @@ export function buildEventsDataset({
     if (prev.editedByAdmin || prev.manual) {
       const nextStatus =
         prev.status === 'coming_soon' && incoming.postUrl ? 'active' : prev.status || 'active';
+      const keepAdminCover =
+        typeof prev.coverUrl === 'string' && prev.coverUrl.startsWith('data:image/');
       eventsByKey.set(key, {
         ...prev,
         postId: prev.postId || incoming.postId || null,
         postUrl: prev.postUrl || incoming.postUrl || null,
-        coverUrl: prev.coverUrl || incoming.coverUrl || null,
+        coverUrl: keepAdminCover ? prev.coverUrl : incoming.coverUrl || prev.coverUrl || null,
         sourceChannel: prev.sourceChannel || incoming.sourceChannel || null,
         fromDigest: prev.fromDigest || incoming.fromDigest,
         status: nextStatus,
@@ -811,19 +865,43 @@ export function buildEventsDataset({
       return;
     }
 
+    const bestPrice = !isPlaceholderPrice(incoming.price)
+      ? incoming.price
+      : prev.price || incoming.price;
+    const bestSummary = !isPlaceholderSummary(incoming.summary)
+      ? incoming.summary
+      : prev.summary || incoming.summary;
+    const bestTimeStart = incoming.timeStart ?? prev.timeStart ?? null;
+    const bestTimeEnd = incoming.timeEnd ?? prev.timeEnd ?? null;
+    const bestTimeDisplay =
+      incoming.timeDisplay && incoming.timeDisplay !== 'вечер'
+        ? incoming.timeDisplay
+        : prev.timeDisplay || incoming.timeDisplay || 'вечер';
+    const bestManager =
+      incoming.managerHandle && incoming.managerHandle !== '@senscafe'
+        ? incoming.managerHandle
+        : prev.managerHandle || incoming.managerHandle || '@senscafe';
+
     eventsByKey.set(key, {
       ...prev,
       ...incoming,
       title: incoming.title || prev.title,
+      themes:
+        Array.isArray(incoming.themes) && incoming.themes.length > 0
+          ? incoming.themes
+          : prev.themes,
       category: incoming.category || prev.category,
-      price: incoming.price || prev.price,
-      summary: incoming.summary || prev.summary,
-      managerHandle: incoming.managerHandle || prev.managerHandle,
-      tags: Array.isArray(incoming.tags) ? incoming.tags : prev.tags || [],
-      timeStart: incoming.timeStart ?? prev.timeStart ?? null,
-      timeEnd: incoming.timeEnd ?? prev.timeEnd ?? null,
-      timeDisplay: incoming.timeDisplay || prev.timeDisplay || 'вечер',
-      isFlagship: incoming.isFlagship ?? prev.isFlagship ?? false,
+      price: bestPrice,
+      summary: bestSummary,
+      managerHandle: bestManager,
+      tags:
+        Array.isArray(incoming.tags) && incoming.tags.length > 0
+          ? incoming.tags
+          : prev.tags || [],
+      timeStart: bestTimeStart,
+      timeEnd: bestTimeEnd,
+      timeDisplay: bestTimeDisplay,
+      isFlagship: Boolean(incoming.isFlagship || prev.isFlagship),
       status: prev.status || incoming.status || 'active',
       coverUrl: incoming.coverUrl || prev.coverUrl || null,
     });
@@ -876,11 +954,22 @@ export function buildEventsDataset({
       const managerHandle =
         item.managerHandle || (postText ? extractManagerHandle(postText) : null) || '@senscafe';
 
-      const category = classifyCategory(item.title, postText, item.section);
-      const isFlagship = detectFlagship(item.title, postText, item.section, item.date, currentWeekEnd, true);
       const tags = [
         ...new Set([...item.notes, ...extractTags(postText, item.section, price)]),
       ].slice(0, 4);
+      const eventThemes = classifyEventThemes(
+        {
+          title: item.title,
+          text: postText,
+          tags,
+          section: item.section,
+          sourceChannel: matchedMsg?.forwardedFrom || '',
+          timeStart: finalTime.timeStart || '',
+        },
+        themes
+      );
+      const category = eventThemes[0] || classifyCategory(item.title, postText, item.section);
+      const isFlagship = detectFlagship(item.title, postText, item.section, item.date, currentWeekEnd, true);
 
       const summary = postText
         ? buildConciseSummary(postText, item.title)
@@ -904,6 +993,7 @@ export function buildEventsDataset({
         timeStart: finalTime.timeStart,
         timeEnd: finalTime.timeEnd,
         timeDisplay: finalTime.timeDisplay,
+        themes: eventThemes,
         category,
         status: 'active',
         isFlagship,
@@ -970,9 +1060,20 @@ export function buildEventsDataset({
     const section = timeInfo.timeStart && Number(timeInfo.timeStart.slice(0, 2)) >= 22 ? 'night' : 'evening';
     const price = extractPriceFromPost(msg.rawText);
     const managerHandle = extractManagerHandle(msg.rawText) || '@senscafe';
-    const category = classifyCategory(title, msg.rawText, section);
-    const isFlagship = detectFlagship(title, msg.rawText, section, eventDate, currentWeekEnd, false);
     const tags = extractTags(msg.rawText, section, price);
+    const eventThemes = classifyEventThemes(
+      {
+        title,
+        text: msg.rawText,
+        tags,
+        section,
+        sourceChannel: msg.forwardedFrom || '',
+        timeStart: timeInfo.timeStart || '',
+      },
+      themes
+    );
+    const category = eventThemes[0] || classifyCategory(title, msg.rawText, section);
+    const isFlagship = detectFlagship(title, msg.rawText, section, eventDate, currentWeekEnd, false);
 
     const id = `post-${msg.postId}`;
     mergeIncomingEvent(id, {
@@ -984,6 +1085,7 @@ export function buildEventsDataset({
       timeStart: timeInfo.timeStart,
       timeEnd: timeInfo.timeEnd,
       timeDisplay: timeInfo.timeDisplay || 'вечер',
+      themes: eventThemes,
       category,
       status: 'active',
       isFlagship,
@@ -1013,10 +1115,10 @@ export function buildEventsDataset({
       return patch ? { ...e, ...patch } : e;
     });
 
-  // 4. STRICT MEDIA CLEANUP PASS (User's two mandatory rules!)
+  // 4. STRICT MEDIA & THEME CLEANUP PASS
   //    Rule A: Strictly at most ONE cover image URL (string | null).
-  //    Rule B: For past weeks (date < Monday of current MSK week), ALWAYS strip coverUrl to null!
-  events = enforceCoverRules(events, currentWeekStart);
+  //    Rule B: For past days (date < todayIso in MSK), ALWAYS strip coverUrl to null!
+  events = enforceCoverRules(events, todayIso, themes);
 
   // Sort chronologically by date, then timeStart
   events.sort((a, b) => {
@@ -1028,7 +1130,9 @@ export function buildEventsDataset({
     channel: CHANNEL,
     channelTitle: 'SensCafe 18+',
     updatedAt: now.toISOString(),
+    todayIso,
     currentWeekStart,
+    themes,
     events,
   };
 }
@@ -1129,6 +1233,7 @@ async function main() {
   const payload = buildEventsDataset({
     messages,
     existingEvents: existingPayload.events || [],
+    themes: existingPayload.themes || DEFAULT_THEMES,
     overridesConfig,
   });
 
@@ -1136,7 +1241,7 @@ async function main() {
   await fs.writeFile(OUTPUT_PATH, `${JSON.stringify(payload, null, 2)}\n`, 'utf8');
 
   const withCovers = payload.events.filter((e) => Boolean(e.coverUrl)).length;
-  const pastCount = payload.events.filter((e) => e.date < payload.currentWeekStart).length;
+  const pastCount = payload.events.filter((e) => e.date < payload.todayIso).length;
   console.log(
     `[sync] Wrote ${payload.events.length} events (${pastCount} past text-only, ${withCovers} current/upcoming with single cover) -> public/events.json`
   );

@@ -10,10 +10,12 @@ import react from '@vitejs/plugin-react';
 function localApiPlugin(): Plugin {
   const routes: Record<string, string> = {
     '/api/events': 'api/events.mjs',
+    '/api/cover': 'api/cover.mjs',
     '/api/track': 'api/track.mjs',
     '/api/admin/event': 'api/admin/event.mjs',
     '/api/admin/admins': 'api/admin/admins.mjs',
     '/api/admin/rules': 'api/admin/rules.mjs',
+    '/api/admin/themes': 'api/admin/themes.mjs',
     '/api/admin/stats': 'api/admin/stats.mjs',
     '/api/sync': 'api/sync.mjs',
   };
