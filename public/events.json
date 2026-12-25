@@ -1,7 +1,7 @@
 {
   "channel": "sensualcafe",
   "channelTitle": "SensCafe 18+",
-  "updatedAt": "2026-12-25T10:21:06.990Z",
+  "updatedAt": "2026-12-25T18:41:28.487Z",
   "todayIso": "2026-12-25",
   "currentWeekStart": "2026-12-21",
   "themes": [
@@ -708,8 +708,8 @@
       "title": "Как поддержать себя",
       "date": "2026-11-24",
       "timeStart": "19:00",
-      "timeEnd": "21:30",
-      "timeDisplay": "19:00 – 21:30",
+      "timeEnd": "22:30",
+      "timeDisplay": "19:00 – 22:30",
       "category": "lecture",
       "status": "active",
       "isFlagship": false,
@@ -720,7 +720,7 @@
         "Тайм-кафе"
       ],
       "coverUrl": null,
-      "sourceChannel": "КОВЧЕГ",
+      "sourceChannel": null,
       "isRestrictedPreview": false,
       "fromDigest": true,
       "themes": [
@@ -1905,7 +1905,7 @@
       "tags": [
         "Тайм-кафе"
       ],
-      "coverUrl": "https://cdn4.telesco.pe/file/frAL_sULc5hk4TFeUDHo272Cvdp8ph1t4r-aGdK5IygISmYCksZW1Pw6yGP4SNwtCh1DtX8njibNMqKPvfiUCKUhU4l0ewZ1izvkdR_jyyyHzesHAN4_fD2WV9OrUQJbh3Giw3GbZLwP0QY6RMYL-zUf0DlcmIliXbBRNYU3ESJwtaM8pMfEEtlvYr3jmgpGydl4zlu61Pck5gzh51vDBBTyqqI5q0op13ufVOdiQV25P-OJkgoCyYWIaSXYHL1BUMuAX9p-rI5m5CeWV-XUjQh8FVz-0nwcPSa3yGgp2Wcj7IcVLwdt-Qw9yKJFzsCFG15c-eXLAW1e7O6JkWTKRg.jpg",
+      "coverUrl": "https://cdn4.telesco.pe/file/BmSPVdkZkPat63GMD5gP91yaSrRULvEWE2Vb342NsxM1XlMwAGvfrmtnbVVjcGG1uXvQ3r4TcbOQJM5KyciE1y-V7EG2ZreL0mrTxJDVxkd7rxEdCouwf6SUBwnS2lJywbDy1MVzLodgtFXsy2rM6msi4MoAtE1heY7XbuBB3uXxoNxdwcUlngS1hRPWNuD72okY4fa30qnhJEMSUOrk12jR03SILeG3TfqHgWjFGJ8evklLXT7bxCSDEq5hhu91M_xXHeZpkoA0nzMtpgXxl_WBf4MCpdHgitooDK2tJqhnr_OQ0-fQZ6qtec5WN94OAODdYE_bcT_-NQMFXVKpDg.jpg",
       "sourceChannel": "КОВЧЕГ",
       "fromDigest": true,
       "isRestrictedPreview": false,
@@ -1931,7 +1931,7 @@
       "tags": [
         "Ночная"
       ],
-      "coverUrl": "https://cdn4.telesco.pe/file/NywKkNQM8hRIAUuyD46kgfTyTWzvlqnkT1oZGWQnj8HDPhFAHQ9SPHDPWwkt674ZO9XbNeSUxXfoCBUHa1Ex7m6rAKUtfyrTFElHhin90D_ZWJ6sF8COJ4pXYZmsLJr-iAko96fI4vL129pfERx9iPqQbDNjwwjybdcYP39Bc5tM4XgKapXYczEwSXiTDnwelSVc8ZrOpmLerX_5uPfUp_c9muvgOH3BGx6hg-D1qIwtdQgxsPlhvKFivtWzBF5F8GTMTLdVifWLWutGC6boWNiTyBwd0MKnmIiti1f34htWhmYe9btwxLT_LCJIX6WKEYfcMeVyiGF8Lk_gYAO0tg.jpg",
+      "coverUrl": "https://cdn4.telesco.pe/file/nDnz8UZS5y15k3KNNLu7fNtgCqGCfX8hAgqxxGdOSTRyO2sTbNcha5o7h6PkJTYEMaKZZRsCWr9EOlwaDK2UEECOjxm58klXvpOPntqeiqvRyRxWCCOi6gXORg8HoMxcJiei8LKfcuBkpHuMb3BZmKW3qtW4bGti3ho5aYMJMfVa13rGB5XHvS_Gobn1a5Hcud9UJvwc151d-wf5WIWpRDIFV4PaudD-iWj8a11BLY8tx4nCcQ8QA4sIK1cVBDW0gw9nPgapeifmEvH2mF_dZnaASlb9fWqO6zVRtJW2WTw7G_evm4UjQBk3jZCvE-kxz4EjGaUz0cJTdQ5hvg3CTA.jpg",
       "sourceChannel": "КОВЧЕГ",
       "isRestrictedPreview": false,
       "fromDigest": true,
@@ -1956,7 +1956,7 @@
       "price": "2.000 руб",
       "managerHandle": "@whototo",
       "tags": [],
-      "coverUrl": "https://cdn4.telesco.pe/file/Xf73SpvcuPueG-0Q_piAg6ZvUWeu2DtAQIkIwS-ehfRs-Kx_SiW-nrR5tqvTpwwqIQu2dfUPcZ4sMzDZ1N-2417a7d8UyImKczvNa3cNN-I71PZGOjgIsMcWW8OlBDrj8wpqCOwneZb0_DgbUYK64ErqdQKUEYhC2yl47mFgOUYHrPHrLZKUejYDUmMnlZkOT2OswkrTIqkzJ1Z87NK9eVgKpDM6gQMU11UUvVrE0DiBNPJjgxsj9CyEinoy35dUBclmAQFqnMOBDPeTbx39M0_p1TagxPfi4G6nKfN-XUzGYzLe948JcG8X_9D3E4-sEBpicah1dbD8VdiAO_-1Fg.jpg",
+      "coverUrl": "https://cdn4.telesco.pe/file/np74PgkojeFGsr6Y0FMETsjF2AGmpmQbuaVYcDr_Q61GzPeDJkDgOmyTBb7VPGekd-jmc_6-149ZC9_9FpgiBmxGDh2wkFqCJ1NCKvKwIWAhT1w8cR_hL5tCYOB-12oOWrsUv5Mb3DEtJ4UBJdj2Tcgv1m80joBCjLSnHkW7iUohe65VtIOwo7S-Ok78C56-ktKgqZ2eYvBD2fyxyTmwOotywtxw_rb3R0u61Mrn8fnHYqKSrtRNewlyKhDoxvvVG4Nndt46sapNOTlXX-4iz5TAdM8Fbnp_U3_WWn_RNd6tcxlM7BXauFKtuz52K0Bv6Y4VWNdVngNaAAL6Rpq9Lw.jpg",
       "sourceChannel": "❤️‍🔥Грех🖤",
       "isRestrictedPreview": false,
       "fromDigest": true,
@@ -2036,8 +2036,8 @@
       "price": "500 руб",
       "managerHandle": "@senscafe",
       "tags": [],
-      "coverUrl": "https://cdn4.telesco.pe/file/WpUwLy6KmmEMhvZOlBpRhdLKI8O4JBFi3OOB3TnSJLWDcI3WH5Q0DS_Pc67LVOBJtlbwTL1kOp4b83fyAIlOcyOOJ7t-bZnxrbCnlIn1HQQ6sloAfsoZQf-59vp6q-43eqMOffqmV2Kkd_LeXRVFkYDPpPojlEF22pkM20u2MQfPcQsyKuaDFB9EcQFjGuE6iMOt94aXWuDX_j1zWDM--3x5pCwvoTOOq4b1EHhaf1B-5nn1XLp__4lRySpdnhs5bS8PZCofvXy6rNTtHsBmhXh1K5Lx0mPw9ltQ74P562ft3azUB0uHXIZvKDTF61i9Y2zhskcbkLOEUx4spRlGSg.jpg",
-      "sourceChannel": "Праймал - свобода проявляться",
+      "coverUrl": "https://cdn4.telesco.pe/file/O3NYNK4Wg136TgkEJzA5Nh9da_pynXk6sgAenmrLHa3ZzZAGj_9OIr95SoOfKlJQ4u2CgBdXri7dOSdjwfJz70Ain4_L4Gdu98eY1MzN9PHnktq0puG1oHR-O_fXaxcm1LEnexOFhZb8BqF6d6TnIosafHSb5xr275SPZkkR9QcNZzXy85Rs_HhmueJpptm0m-rTo7TINLaq-tzQ_xyiW1xdGUGbxi5B-G5JtHAKcY4NVCJ_l52dPbeFM3Z48QuYtmFE9WSLIBkFljdVIn-wOyv9Dfz_jg_-gsgzUEtpCjk9YQ_31aTi3mFFN6KqTBKofsRwyWmJVKGPg2CLaK3OCA.jpg",
+      "sourceChannel": null,
       "fromDigest": false
     },
     {
@@ -2054,7 +2054,7 @@
       "timeDisplay": "22:30 – 06:00",
       "category": "party",
       "isFlagship": true,
-      "summary": "Новогодняя Ночь 2️⃣0️⃣2️⃣7️⃣ 31 декабря, 22.30 - 06.00 Мы совершенно обожаем Новый Год, и приглашаем разделить эту ночь с нами.",
+      "summary": "31 декабря | 22:30 – 06:00 А что если провести новогоднюю ночь среди классных, открытых и близких по духу людей? Мы задумали неформальный, весёлый и очень тёплый Новый год в нашем уникальном пространстве в центре Питера. Без скучных…",
       "price": "6500 р. соло / 11 000 р. парный",
       "managerHandle": "@daria_live_love",
       "tags": [
@@ -2122,12 +2122,40 @@
       ]
     },
     {
+      "id": "post-8987",
+      "postId": 8987,
+      "postUrl": "https://t.me/sensualcafe/8987",
+      "title": "Для вашего удобства и планирования подготовили дайджест для заблаговременной зап",
+      "date": "2027-01-09",
+      "timeStart": "21:00",
+      "timeEnd": "06:30",
+      "timeDisplay": "21:00 – 06:30",
+      "themes": [
+        "lecture",
+        "body",
+        "gender"
+      ],
+      "category": "lecture",
+      "status": "active",
+      "isFlagship": false,
+      "summary": "Праймал формат на котором от битвы до ласки, и от укуса до поцелуя один шаг... 9 января, сб, 21:00 — 06:30 Вечер заботы о мужчинах",
+      "price": "Тайм-кафе + донат",
+      "managerHandle": "@Primaladministrator",
+      "tags": [
+        "Для девушек",
+        "Тайм-кафе"
+      ],
+      "coverUrl": "https://cdn4.telesco.pe/file/YbN0c3MuBJVS2haaHUQ6OhiRNvymmoP-ZbqbSHd4wxWiU3ZlyUCVHlylWsRf0y4VH3W7QgA5bIgUWlJpelBqW8y_vsiyTrf4MoyBbR7WaOdVc4pymG9LOvEgyPW0vyVPgKhOQpiQiS1dnyJn3XN2Q1sMKfV-lZEVtnmSRMaC3HeRMpwmARM79i177Ntl3hUkWD1iLD3JVT2zKMpQYPOA00mafjMdEbVUGseny0RmcTagwng7DOViIK4-OrylKg_O0I_rU2MSfeewMa-82pagu3XcNbFRXMr2KSFlxCsrNRkKV5Gq7sSdQzo-LvDPk9u4mWwmwgyL-j8BS2wYOhoMzQ.jpg",
+      "sourceChannel": null,
+      "fromDigest": false
+    },
+    {
       "id": "post-8928",
       "postId": 8928,
       "postUrl": "https://t.me/sensualcafe/8928",
       "title": "TRUE BLOOD",
       "date": "2027-01-16",
-      "coverUrl": "https://cdn4.telesco.pe/file/hbrtYRrTOS2lO_rVPehwZk8evLCjaxocS-DCQTyc_BT5-LIareM94KfS59u2Ii5dfFSeDxFfHSlc7YEXI6i3v1JT21IEZkHYvdxbxaHIisH6qlyAcTXxS0H6qD0CIMg38VGwgmZf8l0RBnQkDuXeCEb3SdeQmJLM9-rIAGYT2RMutDdyQkMgzSWFh8QpJvPf5zgYkHc6P6Kkq10343wNYzFGh6JF-xk4YK2zBr_eP2Co8_6JPXazcxcu9IiM04cgMUci9U3GfBLQ6GVm7JC_PCeKgqmt70tmlgnGInfARiQ0IP90jlZSiPOw_Xopdau0tvS0cx3yQHVkNezmFk920g.jpg",
+      "coverUrl": "https://cdn4.telesco.pe/file/XaUXgl1rhnqIdE4oaCu2zvjZw50c9Tb-FNUK_Nbb2CXvw1F3lCeRjrDfeoLPp9dafAi1QoZzrIcB3u13YX29Q9PkjRZNqtjPjzA-ciEw3QshAt5hOFi2wxYLjRzgBYd8vesDV7mqtbBUIfbtOKxE1_l8uLD0M4ICzQRpCpgeEvn7I47zJ1EanD5l3fcPe88EccSlLjcoXuG8Uxuj8JGLTTE_BpaodvbR4r3aP_WWUlrBDjFW1dsp_IChtYz-TlhpoOaUPA1Avx0TW4TFScBs5It891ntjPkXpOHlWG5U6naWIk_EAZKkLQWzBzKxlCrPPtQTNyCF3lq7tcreuqWfYA.jpg",
       "sourceChannel": "mi scusi prod.",
       "status": "active",
       "category": "party",
@@ -2162,8 +2190,8 @@
       "price": "Уточняйте при записи",
       "managerHandle": "@Pr3tor",
       "tags": [],
-      "coverUrl": "https://cdn4.telesco.pe/file/ZhSZXItBNOnKBmpAE9t3hYYRN0J51JSz8HilLxNZGljtPE8Fj-0YgaS98Rgo885qxAHt_QFnz_HMs3lURIEudEEjTUlCU0zVntFryyHY4E2YB2wym7t44bArZoTogbKYaMERCTrbfsDU_EgG1gVt3AM0CnPVlS8trUw5hvDJn6b1VVFVxP2sE3Mx3wFg-2Vk-x7Uim8Zhfd9HN4BFz5fzrYxwvtodOLVITNfmPVT4ZkzaQEEzpax0qvPAh8QmJhLYFYkrNb9PrQk693auLdAHYRCgRG6KOVUtKssIpzMcNorXesB_uyMF_HL7VM9pU8JGfJb_o-kcXkN1Idaqq3Ykw.jpg",
-      "sourceChannel": "mi scusi prod.",
+      "coverUrl": "https://cdn4.telesco.pe/file/sbz_llpgng4lDNhIniYrPVqSvNTEg51udWg0G_U2ZlRseOoA9tJPAciO9zcyNssk8kZHSJqLZWFxpXuR8OylmQaCo-YY3RKoXtKreF7ogyo97cGr02XZL3gsAiiI_OKh6Lijoq0TaosFibEDTfpReE2XXiPjC83SB-WB-yfIyyBdL5SW6vjVYLKIEM0VwfITQ9asl2skM3rVEGC63uPGD493E4b_5bXE3td4jzcy2zwqFDcnb_4vwHq675Fu9N2mteyuOgfaUPL_hz9NLGJs-zDxN05fr-rXOja54AjhcNPchSK-_8ysITvAe9GCkpwj94KSMtYpzSNrALzoAKvwGQ.jpg",
+      "sourceChannel": null,
       "fromDigest": false
     }
   ]
