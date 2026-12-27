@@ -1,7 +1,7 @@
 {
   "channel": "sensualcafe",
   "channelTitle": "SensCafe 18+",
-  "updatedAt": "2026-12-27T13:04:36.914Z",
+  "updatedAt": "2026-12-27T19:41:49.359Z",
   "todayIso": "2026-12-27",
   "currentWeekStart": "2026-12-21",
   "themes": [
@@ -2031,13 +2031,90 @@
       "category": "party",
       "status": "active",
       "isFlagship": true,
-      "summary": "28 декабря - 19:00-22:30 Приглашаю собраться мужской компанией последний раз… в этом году; поговорим о том, что нам хочется оставить в прошлом и поделимся планами на будущий год. Для кого эта встреча?",
-      "price": "500 руб",
+      "summary": "Вечер заботы о мужчинах. Предновогодний 28 декабря - 19:00-22:30 Приглашаю собраться мужской компанией последний раз… в этом году; поговорим о том, что нам хочется оставить в прошлом и поделимся планами на будущий год.",
+      "price": "Тайм-кафе + донейшен",
+      "managerHandle": "@senscafe",
+      "tags": [
+        "Тайм-кафе"
+      ],
+      "coverUrl": "https://cdn4.telesco.pe/file/Kk3Af5ytIvpNNEWNdL-NHX6d8azj6a5I9mQH3d-8Bn8kkLxKm1YQBmRzHITOWcPJKUsayuzr7A82-_eglbtfaa9BvbBEilbYro5xNrsje22I30Qew648ZR3M3WV3pt3-kNIzLycOPP7Io29g_goR2Wh_5iittkOABfuhBbzbyt65FUKAfm50A-nJ5pWo59ABpK5LDR_Japw1Wnw7lkDac7mJB3lOwBI-yc1jfIFBAFG1WjYWJYSLb7zeEI8Sosw_CS-aWqAzeD9kfxgk0dTheRhXB7BDwG1ybyJTzH8Z0QznUO9-ExM8q9brKJiYVJQR4LcXAv8tCyh0Ugs0GS-JyQ.jpg",
+      "sourceChannel": "Праймал - свобода проявляться",
+      "fromDigest": true,
+      "isRestrictedPreview": false
+    },
+    {
+      "id": "post-8972",
+      "postId": 8972,
+      "postUrl": "https://t.me/sensualcafe/8972",
+      "title": "Хвастаемся итогами года",
+      "date": "2026-12-29",
+      "timeStart": "18:00",
+      "timeEnd": "22:30",
+      "timeDisplay": "18:00 – 22:30",
+      "themes": [
+        "games"
+      ],
+      "category": "games",
+      "status": "active",
+      "isFlagship": false,
+      "summary": "Хвастаться итогами 2026г разрешено! 18:00 — 22:30 (начало ровно в 19:00) Вечер самореализации/проявлености сенсиков по теме достижений в этом году",
+      "price": "Тайм-кафе + донейшен",
+      "managerHandle": "@senscafe",
+      "tags": [
+        "Тайм-кафе"
+      ],
+      "coverUrl": "https://cdn4.telesco.pe/file/d_MXWQaVC21CZWi1asT5KYNxOYQqNmTqGl5IJrWJ8eRPR_Ky34t22ccnscwQIpslGCvhp7zPoaEGnRzrH-IrnQYxjjbgwahjJsIFPU_35CvOgxwiv9D3mx13GZW0X3G6OM4-mQE3C-XTrCVp34MLiA61_NKDaY3ucYFdTU9-4JDEpL5NGXV4LtYeBKq4jF2is2Lw91AQo1TIAJf4kIgJJo1_kO_SpVnLwU42LGcaeFgqaEoezd39p02d1Mk28h8voxrsqPmJm7DmHWMz5wNufqJvTXpgkR67ES5Y5I200T7RJEQdV6PxBcIlClmmgxYoMbvuTaIgBToAI2HqqnjhyQ.jpg",
+      "sourceChannel": "КОВЧЕГ",
+      "isRestrictedPreview": false,
+      "fromDigest": true
+    },
+    {
+      "id": "digest-2026-12-30-выходной",
+      "postId": null,
+      "postUrl": "https://t.me/sensualcafe/8996",
+      "title": "ВЫХОДНОЙ",
+      "date": "2026-12-30",
+      "timeStart": "19:00",
+      "timeEnd": "22:30",
+      "timeDisplay": "19:00 – 22:30",
+      "themes": [
+        "games"
+      ],
+      "category": "games",
+      "status": "active",
+      "isFlagship": false,
+      "summary": "Подробности и программа — в оригинальном посте канала.",
+      "price": "Уточняйте при записи",
       "managerHandle": "@senscafe",
       "tags": [],
-      "coverUrl": "https://cdn4.telesco.pe/file/i8MVcaszYS2PDGB8pEA_QgamEqtxSdvZVxLUdY5oXNUUZMLCKG2zFqsMikCMJurDXgDDv9rwybEu_fIbDyEHFDipnRp9fxkseAs0-38a9TYrKa3wDYIHgIH2Y7nfs93xk1t_NK_RXgCZTan5S8Xmuz_IB8GBro50e5Q_gNo_dw4_iaUOGFbzSxulz-R5i17WLrz7CPs_h9ifaWZBEbAQ0tHzwNnpyciy6bLLew1C4dKCDZsNONRNVcMh-_NJNk6DcTG19QyULT1hj4kUA4NQAtDL36lIXA8ycCFXtV3ulAbKUis5HsM9ORZ_ylK0R9cOt_M67zYVx5jVCIBz4zQDVA.jpg",
+      "coverUrl": null,
       "sourceChannel": null,
-      "fromDigest": false
+      "isRestrictedPreview": false,
+      "fromDigest": true
+    },
+    {
+      "id": "digest-2026-12-31-выходной",
+      "postId": null,
+      "postUrl": "https://t.me/sensualcafe/8996",
+      "title": "ВЫХОДНОЙ",
+      "date": "2026-12-31",
+      "timeStart": "19:00",
+      "timeEnd": "22:30",
+      "timeDisplay": "19:00 – 22:30",
+      "themes": [
+        "games"
+      ],
+      "category": "games",
+      "status": "active",
+      "isFlagship": false,
+      "summary": "Подробности и программа — в оригинальном посте канала.",
+      "price": "Уточняйте при записи",
+      "managerHandle": "@senscafe",
+      "tags": [],
+      "coverUrl": null,
+      "sourceChannel": null,
+      "isRestrictedPreview": false,
+      "fromDigest": true
     },
     {
       "id": "post-8924",
@@ -2045,7 +2122,7 @@
       "postUrl": "https://t.me/sensualcafe/8971",
       "title": "Новогодняя Ночь",
       "date": "2026-12-31",
-      "coverUrl": "https://cdn4.telesco.pe/file/NFdJ-Tkb6513aPtDg0kMj7EqZY9yOAAOKlhRjpreRZ-8tQWeVZ0KChczdeCWIpzJfxPHUw5KFjZGWeuh8MA5V8EH3SwGoBp1HisZpiPYwMW1Kz5wBReGOCm8vbUz8r9i1K06ADsSPRiVxEDecRRTvIlVxV6EuEqZM9YuMWclLY9tGXd9v7GC2YdpVi7RdRXntFxqS83hz3ToMwHqJQhLPMCKYNMUu6tdfdBM5M7-U3Pa5hqemuI4Zjqw79uKZ69EscgojfGvgE_NiJYJlGtx_HHYqUx1WOTWJjf-f1SNZLoxq9tkBZI-gpwLOASX0Qj9NHEtx861J-WkpV4UU-o5nA.jpg",
+      "coverUrl": "https://cdn4.telesco.pe/file/aqVopDOF9S7aDY7sijNbK5vfKMYUkzzV7vesVVPIgpCdYYbhVVgx8BVFuTfAXnTnabTR_2qZ1tQxXGthnPKU32OQzMjg_kdcy1k35A8MrOgX7U55KjfISHUnVr3XWaBFkn6dKkxhd1gSj5Bs8t-mKw6HHTnHNtjPcGwKjEhQSxXG4L-qlBPAOYWsHIeBXHMpPO94t_28lNcA442mhaGFz2Jzc_R8m_8f_vP3QtVqm37ARKdWhpjwZYprp9joQc6WKUcE5cAQiYL0MBgwBnO0vr6grLFBfSzKRGnygCEyADLgm9O57tOS0yaJ5C0pog4MjWMTIez0AW8II8bB44OlUg.jpg",
       "sourceChannel": null,
       "status": "active",
       "timeStart": "22:30",
@@ -2064,6 +2141,30 @@
       "themes": [
         "party"
       ]
+    },
+    {
+      "id": "digest-2027-01-01-выходной",
+      "postId": null,
+      "postUrl": "https://t.me/sensualcafe/8996",
+      "title": "ВЫХОДНОЙ",
+      "date": "2027-01-01",
+      "timeStart": "19:00",
+      "timeEnd": "22:30",
+      "timeDisplay": "19:00 – 22:30",
+      "themes": [
+        "games"
+      ],
+      "category": "games",
+      "status": "active",
+      "isFlagship": false,
+      "summary": "Подробности и программа — в оригинальном посте канала.",
+      "price": "Уточняйте при записи",
+      "managerHandle": "@senscafe",
+      "tags": [],
+      "coverUrl": null,
+      "sourceChannel": null,
+      "isRestrictedPreview": false,
+      "fromDigest": true
     },
     {
       "id": "post-8976",
@@ -2090,7 +2191,116 @@
       ],
       "coverUrl": "https://cdn4.telesco.pe/file/OG-NxJVEuQMtNRSsDCEQooFzelV68g7OuJmXn82pO_Tbpc9Id_TTCsaJ4vrSQwKmpNg8YPVOrgMEtnu-gR6956Zy23hnig6_UwD7WFNOWOi1EH_5rxl_fHTDdhO9tBnNnJbzS4_U2gQNM2dW1_KOvNmql_4R5YTlbZKzwkmJl77JCCSxty-1i4aOiYK6xH7J2hzJAMbq7ya764ofClwCCW-5O-9CTgwPtwJZ-U07eJkTR1rPgHXYwEkzrjQFIhjQlbAbvzoqUvMWs8n9TkpaRwip0muS5IuhL-60ZeUjbUhBthxmaJveenUFEUQXGi4vTlpZj9mN_Ch86oeHzJ7BjQ.jpg",
       "sourceChannel": null,
-      "fromDigest": false
+      "fromDigest": true,
+      "isRestrictedPreview": false
+    },
+    {
+      "id": "post-8990",
+      "postId": 8990,
+      "postUrl": "https://t.me/sensualcafe/8990",
+      "title": "Большая эротическая игра",
+      "date": "2027-01-03",
+      "timeStart": "14:00",
+      "timeEnd": "18:00",
+      "timeDisplay": "14:00 – 18:00",
+      "themes": [
+        "games"
+      ],
+      "category": "games",
+      "status": "active",
+      "isFlagship": false,
+      "summary": "новогодние каникулы Встреча в камерной уютной обстановке: отличная компания, веселое настроение, интерактивы и секс-позитивная атмосфера от Игровой комнаты для взрослых мальчиков и девочек Знакомимся, общаемся и отмечаем Новый год в…",
+      "price": "соло девушка: 2.000 руб · соло парень: 3.000 руб · пара: 4.000 руб",
+      "managerHandle": "@Sinerrgy",
+      "tags": [
+        "Дресс-код"
+      ],
+      "coverUrl": "https://cdn4.telesco.pe/file/ApLiTL49wBmBr4TF1Nvq04Vnlqp31qetum1kbnWMmGSbLKZylkRH3Tb8_GjIF3CLDzO88blRkKOS0EyN6PcWuSvssd0coH7xieKUClhwLNjcGHR0Iznt_yiC9dATkQWeSkY2AcfYdM5UVh3BpkvpSzENBXDRoSseZDK3fZ_Jk_POquYbh-5BFOxKDgBRNZZLgejRGSunpG9ahtAaIO6081pxVWIOzK4wC8pTinbNFcnuGDjHYD9CT0H3blMW9BlFDdRutzktNISNI2F6W9mF9JQwhret5CT7rZDMI0pcY7-JHTLEW2eLeSdB5IBkCTcHS36b8T7KiFhSkktzSD067w.jpg",
+      "sourceChannel": null,
+      "isRestrictedPreview": false,
+      "fromDigest": true
+    },
+    {
+      "id": "digest-2027-01-03-stand-up",
+      "postId": null,
+      "postUrl": "https://t.me/sexualroleplay/9104",
+      "title": "STAND UP",
+      "date": "2027-01-03",
+      "timeStart": "19:00",
+      "timeEnd": "22:30",
+      "timeDisplay": "19:00 – 22:30",
+      "themes": [
+        "games"
+      ],
+      "category": "games",
+      "status": "active",
+      "isFlagship": false,
+      "summary": "Подробности и программа — в оригинальном посте канала.",
+      "price": "2.000р – соло, девушка · 3.000р – соло, мужчина · 4.000р – пара",
+      "managerHandle": "@Sinerrgy",
+      "tags": [],
+      "coverUrl": null,
+      "sourceChannel": null,
+      "isRestrictedPreview": false,
+      "fromDigest": true
+    },
+    {
+      "id": "post-8993",
+      "postId": 8993,
+      "postUrl": "https://t.me/sensualcafe/8993",
+      "title": "Тактильная вечеринка",
+      "date": "2027-01-03",
+      "timeStart": "23:00",
+      "timeEnd": "06:00",
+      "timeDisplay": "23:00 – 06:00",
+      "themes": [
+        "body",
+        "party",
+        "bdsm"
+      ],
+      "category": "body",
+      "status": "active",
+      "isFlagship": false,
+      "summary": "новогодние эксперименты Камерная обстановка, уютная локация и чувственные практики при свечах. Тактильное мероприятие в атмосфере полумрака от Игровой комнаты для взрослых мальчиков и девочек: экшны от мастеров и свободные…",
+      "price": "3.000р – соло, девушка · 6.000р – соло, мужчина · 7.000р – пара · 3.500 - девушка, соло · 7.000 - парень, соло · 8.000 -",
+      "managerHandle": "@Sinerrgy",
+      "tags": [
+        "Дресс-код",
+        "Баланс М/Ж",
+        "Ночная",
+        "До 30 мест"
+      ],
+      "coverUrl": "https://cdn4.telesco.pe/file/i1Eh5jBgmPI0s_mOe4LvqFG9JfXuaE3ZRRJHGE6EL5Ugd9sTYiz2BlqAcGsHH_WiEQdCa2hPFN-XzHUKF7RDDCGwjKOfz9UUg5NrpCSTd0MAxr2lJxHZEBFQ17RFGWuOZ_DRiwgoH3SqeBFk23uH8r1lt4SItzXD4soOjT43U7RmGrvxEhRbpnfuE07Oc59WTIpMT4ooDwJtwaKAk4Z2O4GT-1191YgFdwH6JB4UlEV5NdxsLvsBT_8REGzCF9HGRQvPF4MeFtf0X-4O2kaLIfHldE4qfBRhkLVQjgR4npi1To9uIfT_2LInz4tJ1ZNLPLkDNI8v2GjVg6Mf-os7RA.jpg",
+      "sourceChannel": null,
+      "isRestrictedPreview": false,
+      "fromDigest": true
+    },
+    {
+      "id": "post-8989",
+      "postId": 8989,
+      "postUrl": "https://t.me/sensualcafe/8989",
+      "title": "Обнимательная ночь",
+      "date": "2027-01-04",
+      "timeStart": "23:30",
+      "timeEnd": "06:00",
+      "timeDisplay": "23:30 – 06:00",
+      "themes": [
+        "body",
+        "party"
+      ],
+      "category": "body",
+      "status": "active",
+      "isFlagship": false,
+      "summary": "Ночь полная расслабления, тактильности и умиротворения. Вы давно просили — время пришло! открывающий круг и знакомство",
+      "price": "одиночный - 3500р · парный - 6000р · тройной - 7500р",
+      "managerHandle": "@icvetochekk",
+      "tags": [
+        "Ночная"
+      ],
+      "coverUrl": "https://cdn4.telesco.pe/file/Jr2naYdeWJdjBsgidbDCDojyCONanio9N4PuZrTGJWewI1887DleVXmKE0CI7bEib-0mdnkNJ3BsrjWFpuBTXC5FByinkJt9Nr828Fa5C42DInYSzzL_PQE85OFbrgApCXHCyBfBy58ZVJg0L-_rf8Eb_9F01uf81Q6qYJZhIaD5Siq8Kq1T9839HL0UW4n8bNeMhFcrJAzKH8zck4Fh69KZibMqtiZBvbItmEwZVNliHNuGM2HHkOWcb3clEaQawe0wjNjg1vslZDLqpFMSiD0rQASSDBUWfwo_THOhzDk_hKGs_UupWuMGN09sm2QOINqpxRsZaUKHu5IdodCL0w.jpg",
+      "sourceChannel": "Молода и прекрасна 18+",
+      "isRestrictedPreview": false,
+      "fromDigest": true
     },
     {
       "id": "post-8992",
@@ -2115,65 +2325,10 @@
         "Вайб-чек",
         "Ночная"
       ],
-      "coverUrl": "https://cdn4.telesco.pe/file/fXNi2SNpnscPEEEiTuNs8R83Dtrbctnm_ej2Gx7_h0wfhYitYg2IugeRHJclk6Q_MCDgu_GVKVzl0lOcKEkU5SpnWuFobXOzSsVpdy2Ud5esInDE6VT6GgXQupimgujoFOEefQjv4xnj-Fri_veFjOb-jEZNRtGFQR0NGjbWGxpC-9_LlQQ16W5LPrHhOx9qtZyiiUzxGDzybZrCEu8W7Vj3Qv0pbemBOrct04RaIMbjeniWvwYLuQsXXFKwU-HsGRjLA-S7MJiam71F26ii6tJVCg-V2y8pH2AJX2Ps_dYr2AQUACMnRQKiIfa7lC8Fxsvhzt44hyYfU72y5abFjA.jpg",
-      "sourceChannel": null,
-      "fromDigest": false
-    },
-    {
-      "id": "post-8916",
-      "postId": 8916,
-      "postUrl": "https://t.me/sensualcafe/8916",
-      "title": "«Торжественно клянусь, что замышляю только шалость»",
-      "date": "2027-01-06",
-      "timeStart": "23:30",
-      "timeEnd": "05:00",
-      "timeDisplay": "23:30 – 05:00",
-      "category": "party",
-      "isFlagship": true,
-      "summary": "Тематическая ночь в духе Хогвартса от «Профессора Хельги» в стенах SENS: строгий дресс-код, отбор и гендерный баланс.",
-      "price": "5 000 ₽ соло · 8 000 ₽ пара · 10 000 ₽ «Филч»",
-      "managerHandle": "@BodyLanguageedu",
-      "tags": [
-        "Дресс-код",
-        "Вайб-чек",
-        "Баланс М/Ж",
-        "Ночная"
-      ],
-      "coverUrl": "https://cdn4.telesco.pe/file/dpqhBKt8-P_aO0kfMZuTzeI5xKKgVfBi0ZwcpPenUypLzzArC6-inbzUFXhAQyB8Gkoo9r4TgPrPWbzTQwmZ2K-Ot3aUDBw3Y6MK4w4yP0l96Va9IofdcA21pFNQZYsI8eEDDhT4THVCNA6lBOilUL6vPyClMD5qxeatn7TrktZfrHIoUizPBUN6jSVS8me4jBfhluyCwdCPHDR0QATJaYYCdGYro0GJHNOyi79BNLwejjmh7y4_UINd1AVB8tn9M1WDjk7DLBR8sjrxXimMv4fj2DjA9GHBk3qAMuAaLtBm31GOl28sV5QZ5GFTsysNdwbJxY7wHozSyA4Um33Q2A.jpg",
-      "sourceChannel": "Ольга Щеголева",
-      "fromDigest": false,
-      "status": "active",
-      "themes": [
-        "party"
-      ]
-    },
-    {
-      "id": "post-8987",
-      "postId": 8987,
-      "postUrl": "https://t.me/sensualcafe/8987",
-      "title": "Для вашего удобства и планирования подготовили дайджест для заблаговременной зап",
-      "date": "2027-01-09",
-      "timeStart": "21:00",
-      "timeEnd": "06:30",
-      "timeDisplay": "21:00 – 06:30",
-      "themes": [
-        "lecture",
-        "body",
-        "gender"
-      ],
-      "category": "lecture",
-      "status": "active",
-      "isFlagship": false,
-      "summary": "Праймал формат на котором от битвы до ласки, и от укуса до поцелуя один шаг... 9 января, сб, 21:00 — 06:30 Вечер заботы о мужчинах",
-      "price": "Тайм-кафе + донат",
-      "managerHandle": "@Primaladministrator",
-      "tags": [
-        "Для девушек",
-        "Тайм-кафе"
-      ],
-      "coverUrl": "https://cdn4.telesco.pe/file/J2OXy9OhkPNtk9oTWQnrQjhq2PX8iYhdcB8ImQ4XgTCBuyJYRxAfEdoKOFUHDz4E0ggSNwLEP70-hqORV-hDuyec0eeS06T7JuYzcy1jmjPYd21vIm2zLyX1sA8Up2Cd3Njt_QdTJ2yiNabsMXvatJr6bkdoWYboIehryLuSZv2_bOYyyHTv4EIv7CjsJxHBOsAczHy4ijdE1fG39dyNkMdK7vtRXkEjhKWSbgsGR2x5suxkgXIeQ_WiQzSmORdrTsyWX9zPEqK3kET_RaYKL19hhqeH49Y9EBXkz2UgQW87FLOjIzEV-V5fdGIXFhTKxtFYcm_VrhLUSf6NlHk_Gg.jpg",
-      "sourceChannel": null,
-      "fromDigest": false
+      "coverUrl": "https://cdn4.telesco.pe/file/UOJz6362FuhxD0cQu6XR61UPE2hW8CfLZM7vUWTCctP4KFWEtcuC6Oa5THNcBxwv7dqcit_39XoyaF_Z2AgTGltNf6aBSjKwuzOe440YzqHLA_zVAIwU3u1hqyBWk9vxHq9g_38kYaVyM4iVVBtVhzF3EOlCilElaHO4JfThXdCZcPCwRuuNDwCn7050WvxfNlfFLQer3-SPTvs5YNYyLjppbytEBllwKB1H-VWh7i8I0CXlDttVQju9rKx-nJyAQcR9atwTFZGUGGI_frS4gsmw98E-BPMbg0zwiJW13kIeAeq1dw5ivU-k8wBBvZXA6VONV2oCDzs4tQW_VyLj6g.jpg",
+      "sourceChannel": "Сенс Просвет",
+      "fromDigest": true,
+      "isRestrictedPreview": false
     },
     {
       "id": "post-8928",
@@ -2181,7 +2336,7 @@
       "postUrl": "https://t.me/sensualcafe/8928",
       "title": "TRUE BLOOD",
       "date": "2027-01-16",
-      "coverUrl": "https://cdn4.telesco.pe/file/TsuEIuDXgXFSG-Z9_vfjaK17Aedch02a_lMPVT0ic7dBGoX0dRmXonQg9IeXBW7riDYrBeNTapFqczHnGVeOIaiZigsOQsXbqRZAZYrv9oARIPu8kqQwzOf5uPOqw3KgjXBbqCa6DPEkIMzGUjU99wcGS21NbCtIXknJyi5cxEau8hPplbm8ODMdCTnjCVc6O0KhHfCtBXBxZ-07M5t0FiiRYFSFymiK3k_R7Co0EfZ5VUA9-R371jNOUjMq4ayXMEU11O3C81cc_qymw_tptR831nV8POQvwyD9RLTr7QFsub0HzSRDq0jHE3VGGvftTyhGgm5DPbfv1IPJ1a5Y9Q.jpg",
+      "coverUrl": "https://cdn4.telesco.pe/file/UrWSEQlZH8_2jh_FSoCyCqJhoRAtRbdeIMYE8KRLX8Xs8sfE7pQ7uihZqeC10mf3kJQ-OxkXX7v4C5UQS8jdXCtqzj-xUgII8SMXS3BlIlB5eosDSkDo2nUeCmHr6johVJei-0-BwTB7FUH-WNNR7CQTHJ-ODB5sllcO8elYRszn_Tu-sc5kGlq8C0CaJb903M5xgCpTIw2R8UPYFrFXTeuXu3juqVvYkuawbMvQpES6otEKKhSkfNAdDp-JZXpRjUGhBAX2dV7XPFNQV7eGt4Uxpz-sMQT0HZTnsljbvU1CSnNmBysc8MIDluuum8KPDAtP7R_OxCAATqpryoCjNQ.jpg",
       "sourceChannel": "mi scusi prod.",
       "status": "active",
       "category": "party",
@@ -2217,7 +2372,7 @@
       "managerHandle": "@Pr3tor",
       "tags": [],
       "coverUrl": "https://cdn4.telesco.pe/file/Oeuh39DhlqOlN6FzYGAJXd0UgUolHyi6cU10QhIwie91V7NBzyGh6BHQtY2tCFVEm3Kq3DzAPUiicCI91iCYRjoe5Y7gdUYNo1edewOnKQcOpYqEF7EW25pnDXwQDNhfUrtiFBVasoChsRE73RtZ51ZQ1Ph1AUGfTKzOofH4Npk-pMUoz8n_KYfJmQK8D5ZhRqRScCLqqOznfaqSp4YaOFC96iG-m4elPJb5WbsGNdEOhPNoWvTHOTCzBydpu8ZrUabUHn3PrxyYRBqbBwwqVRQbGemAdBnqefdb6GAT5-em-7N7f-X-XKH-SPTMzokMK-MVrDQYDjYnTDNGF_8bbA.jpg",
-      "sourceChannel": null,
+      "sourceChannel": "mi scusi prod.",
       "fromDigest": false
     }
   ]
